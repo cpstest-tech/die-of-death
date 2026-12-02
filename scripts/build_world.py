@@ -335,20 +335,25 @@ def export():
     config = []
     def location(name, values, indent=2):
         prefix = " " * indent; x, y, z = values
+        yaw = 225.0 if name == "killer" else 0.0
         return [prefix + name + ":", prefix + "  ==: org.bukkit.Location", prefix + "  world: " + WORLD_NAME,
-                prefix + "  x: " + str(x), prefix + "  y: " + str(y), prefix + "  z: " + str(z), prefix + "  yaw: 0.0", prefix + "  pitch: 0.0"]
+                prefix + "  x: " + str(x), prefix + "  y: " + str(y), prefix + "  z: " + str(z), prefix + "  yaw: " + str(yaw), prefix + "  pitch: 0.0"]
     config.append("arena:"); config += location("lobby", SPAWNS["lobby"]); config += location("killer", SPAWNS["killer"])
     config.append("  civilians:")
-    for spawn in SPAWNS["civilians"]:
-        x, y, z = spawn; config += ["    - ==: org.bukkit.Location", "      world: " + WORLD_NAME, "      x: " + str(x), "      y: " + str(y), "      z: " + str(z), "      yaw: 0.0", "      pitch: 0.0"]
-    (OUT / "arena-config.yml").write_text("\n".join(config) + "\n")
+    for index, spawn in enumerate(SPAWNS["civilians"]):
+        yaw = 0.0 if index < 2 else 180.0
+        x, y, z = spawn; config += ["    - ==: org.bukkit.Location", "      world: " + WORLD_NAME, "      x: " + str(x), "      y: " + str(y), "      z: " + str(z), "      yaw: " + str(yaw), "      pitch: 0.0"]
+    arena = "\n".join(config) + "\n"
+    (OUT / "arena-config.yml").write_text(arena)
+    defaults = (ROOT / "src/main/resources/config.yml").read_text().split("\narena:\n", 1)[0]
+    (OUT / "config.yml").write_text("# Config completo per DieOfDeath 1.1.0 e il mondo DieOfDeath-TheBlockHQ.\n" + defaults + "\n" + arena)
     archive_path = OUT / (WORLD_NAME + ".zip")
     with zipfile.ZipFile(archive_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for path in sorted(world.rglob("*")):
             if path.is_file():
                 info = zipfile.ZipInfo(WORLD_NAME + "/" + path.relative_to(world).as_posix(), date_time=(2026, 12, 2, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED; archive.writestr(info, path.read_bytes())
-        for filename in ["map-info.json", "arena-config.yml", "LEGGIMI.txt", "anteprima.png", "pianta.png"]:
+        for filename in ["map-info.json", "arena-config.yml", "config.yml", "LEGGIMI.txt", "anteprima.png", "pianta.png"]:
             path = OUT / filename
             if path.exists(): archive.writestr(filename, path.read_bytes())
     print(json.dumps({"world_zip": str(archive_path), "bytes": archive_path.stat().st_size, "sha256": hashlib.sha256(archive_path.read_bytes()).hexdigest(), **navigation}, indent=2))

@@ -14,6 +14,8 @@ level-name=DieOfDeath-TheBlockHQ
 
 Il minigioco richiede il plugin DieOfDeath su Paper. Il mondo da solo permette di esplorare la costruzione; round e abilità vengono dal plugin. Per esplorare in singolo puoi usare i comandi creativa/spettatore e `/tp @s 0 82 15`.
 
+**Configurazione pronta:** [scarica config.yml](https://github.com/cpstest-tech/die-of-death/releases/download/v1.1.0/config.yml) e salvalo come `plugins/DieOfDeath/config.yml`. Include tutte le impostazioni del plugin e i punti della mappa. Per mantenere le tue impostazioni attuali, copia solo la sezione di [arena-config.yml](arena-config.yml). Il mondo caricato deve chiamarsi `DieOfDeath-TheBlockHQ`.
+
 La lobby si trova a `0.5 81 -45.5`; il killer parte nel seminterrato a `-20.5 73 4.5`. Quattro spawn civili distribuiscono i giocatori nel cortile. Il mondo è composto da 42 chunk; l'arena occupa 73 × 71 blocchi, con la lobby separata a nord. Due scale indipendenti collegano il seminterrato alla superficie. Il confine contiene anche le abilità aeree.
 
 ![Pianta e spawn](pianta.png)

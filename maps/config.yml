@@ -1,0 +1,114 @@
+# Config completo per DieOfDeath 1.1.0 e il mondo DieOfDeath-TheBlockHQ.
+# Paper 1.21.11, Java 21. One arena per server.
+resource-pack:
+  # Empty URL = the official pack bundled with this plugin release, with its matching SHA-1.
+  auto-send: true
+  required: false
+  url: ''
+  sha1: ''
+  custom-sounds: true
+  music: true
+  music-volume: 0.35
+  killer-outfits: true
+  # Enable only when everyone installed this exact pack manually.
+  assume-installed: false
+round:
+  minimum-players: 2
+  maximum-players: 9
+  intermission-seconds: 20
+  draft-seconds: 15
+  duration-seconds: 180
+  ending-seconds: 8
+  kill-bonus-seconds: 20
+  last-man-standing-seconds: 60
+  default-mode: classic
+  auto-start: true
+evilness:
+  survival-per-minute: 1.0
+  round-survived: 2.0
+  successful-support: 0.25
+  successful-stun: 0.5
+  computer-destroyed: 0.5
+combat:
+  civilian-health: 20.0
+  killer-health: 100.0
+  swing-damage: 4.0
+  stun-immunity-seconds: 3.0
+# Damage and healing use Minecraft health points (2 points = 1 heart).
+# 100 Roblox HP maps to 20 Minecraft HP. These are adaptation defaults.
+abilities:
+  adrenaline: {cooldown: 35.0}
+  banana: {cooldown: 20.0}
+  block: {cooldown: 40.0}
+  bonus_pad: {cooldown: 60.0}
+  caretaker: {cooldown: 30.0}
+  cloak: {cooldown: 40.0}
+  dash: {cooldown: 20.0}
+  hotdog: {cooldown: 25.0}
+  punch: {cooldown: 40.0}
+  revolver: {cooldown: 15.0}
+  taunt: {cooldown: 25.0}
+  swing: {cooldown: 1.0}
+  cleave: {cooldown: 25.0}
+  howl: {cooldown: 35.0}
+  stalk: {cooldown: 15.0}
+  firewall_bypass: {cooldown: 15.0}
+  bolt: {cooldown: 20.0}
+  rift: {cooldown: 25.0}
+  implement: {cooldown: 15.0}
+  copywrite: {cooldown: 35.0}
+  repurpose: {cooldown: 5.0}
+  eject: {cooldown: 2.5}
+  flight: {cooldown: 20.0}
+  deploy: {cooldown: 15.0}
+  detonate: {cooldown: 35.0}
+  repress: {cooldown: 60.0}
+  tangle: {cooldown: 25.0}
+  immolate: {cooldown: 35.0}
+# Set with /dod setlobby, /dod setkiller, /dod addspawn.
+arena:
+  lobby:
+    ==: org.bukkit.Location
+    world: DieOfDeath-TheBlockHQ
+    x: 0.5
+    y: 81.0
+    z: -45.5
+    yaw: 0.0
+    pitch: 0.0
+  killer:
+    ==: org.bukkit.Location
+    world: DieOfDeath-TheBlockHQ
+    x: -20.5
+    y: 73.0
+    z: 4.5
+    yaw: 225.0
+    pitch: 0.0
+  civilians:
+    - ==: org.bukkit.Location
+      world: DieOfDeath-TheBlockHQ
+      x: -20.5
+      y: 81.0
+      z: -24.5
+      yaw: 0.0
+      pitch: 0.0
+    - ==: org.bukkit.Location
+      world: DieOfDeath-TheBlockHQ
+      x: 20.5
+      y: 81.0
+      z: -24.5
+      yaw: 0.0
+      pitch: 0.0
+    - ==: org.bukkit.Location
+      world: DieOfDeath-TheBlockHQ
+      x: -28.5
+      y: 81.0
+      z: 23.5
+      yaw: 180.0
+      pitch: 0.0
+    - ==: org.bukkit.Location
+      world: DieOfDeath-TheBlockHQ
+      x: 22.5
+      y: 81.0
+      z: 26.5
+      yaw: 180.0
+      pitch: 0.0
