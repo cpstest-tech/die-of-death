@@ -1,0 +1,46 @@
+DIE OF DEATH — THE BLOCK HQ
+Mondo per Minecraft Java 1.21.11. Costruito offline, senza avviare server.
+
+CONTENUTO
+- Due ali uffici con cubicoli, reception, sala presentazioni e corridoio centrale.
+- Seminterrato con computer, casse e due vie di uscita per il killer.
+- Cortile con fontana, alberi e blocchi di copertura; parcheggio con tre jeep.
+- Lobby separata e chiusa, spawn civili distinti, confine dell'arena contenuto.
+- Solo blocchi vanilla; nessuna mod richiesta per caricare il mondo.
+
+INSTALLAZIONE COME MONDO
+Estrai la cartella DieOfDeath-TheBlockHQ dallo ZIP.
+Per giocatore singolo: mettila in .minecraft/saves/ e aprila da Minecraft.
+Per un server: copia la cartella nella directory dei mondi mentre quel
+server e' fermo; selezionala come mondo principale con:
+level-name=DieOfDeath-TheBlockHQ
+oppure importala con il gestore mondi del tuo server.
+
+Lo spawn iniziale e' nella lobby: X 0, Y 81, Z -46.
+Per esplorare la mappa in singolo, sono abilitati i comandi: usa la modalita'
+creativa/spettatore e teletrasportati a X 0, Y 82, Z 15.
+
+DIE OF DEATH SU PAPER
+Il mondo non contiene round o abilita': quelli sono forniti dal plugin
+DieOfDeath gia' pubblicato nel repository. Installa il plugin su Paper
+1.21.11, con Java 21. Dopo aver caricato il mondo, inserisci la sezione
+di arena-config.yml nel config del plugin e riavvia quel server.
+Con il mondo caricato e il plugin configurato, usa /dod join in almeno due.
+Non sostituire le altre impostazioni del plugin con il solo frammento arena.
+
+Il nome del mondo nella configurazione deve coincidere con il nome usato
+dal server. Se lo cambi, aggiorna le voci world nel frammento arena.
+
+SPAWN
+Lobby: 0.5 81 -45.5
+Killer: -20.5 73 4.5
+Civile 1: -20.5 81 -24.5
+Civile 2: 20.5 81 -24.5
+Civile 3: -28.5 81 23.5
+Civile 4: 22.5 81 26.5
+
+La mappa e' un'interpretazione originale ispirata a The HQ di Die of Death,
+con percorsi adattati alle dimensioni e al movimento di Minecraft.
+I chunk attendono il calcolo della luce al primo caricamento.
+Sono verificati file NBT/Anvil, blocchi, spawn e connessioni dei percorsi;
+resta da provare il comportamento in gioco con client reali.

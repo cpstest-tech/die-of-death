@@ -1,0 +1,46 @@
+arena:
+  lobby:
+    ==: org.bukkit.Location
+    world: DieOfDeath-TheBlockHQ
+    x: 0.5
+    y: 81.0
+    z: -45.5
+    yaw: 0.0
+    pitch: 0.0
+  killer:
+    ==: org.bukkit.Location
+    world: DieOfDeath-TheBlockHQ
+    x: -20.5
+    y: 73.0
+    z: 4.5
+    yaw: 0.0
+    pitch: 0.0
+  civilians:
+    - ==: org.bukkit.Location
+      world: DieOfDeath-TheBlockHQ
+      x: -20.5
+      y: 81.0
+      z: -24.5
+      yaw: 0.0
+      pitch: 0.0
+    - ==: org.bukkit.Location
+      world: DieOfDeath-TheBlockHQ
+      x: 20.5
+      y: 81.0
+      z: -24.5
+      yaw: 0.0
+      pitch: 0.0
+    - ==: org.bukkit.Location
+      world: DieOfDeath-TheBlockHQ
+      x: -28.5
+      y: 81.0
+      z: 23.5
+      yaw: 0.0
+      pitch: 0.0
+    - ==: org.bukkit.Location
+      world: DieOfDeath-TheBlockHQ
+      x: 22.5
+      y: 81.0
+      z: 26.5
+      yaw: 0.0
+      pitch: 0.0

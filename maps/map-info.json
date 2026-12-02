@@ -1,0 +1,59 @@
+{
+  "name": "DieOfDeath-TheBlockHQ",
+  "minecraft": "1.21.11",
+  "data_version": 4671,
+  "spawns": {
+    "lobby": [
+      0.5,
+      81.0,
+      -45.5
+    ],
+    "killer": [
+      -20.5,
+      73.0,
+      4.5
+    ],
+    "civilians": [
+      [
+        -20.5,
+        81.0,
+        -24.5
+      ],
+      [
+        20.5,
+        81.0,
+        -24.5
+      ],
+      [
+        -28.5,
+        81.0,
+        23.5
+      ],
+      [
+        22.5,
+        81.0,
+        26.5
+      ]
+    ]
+  },
+  "bounds": {
+    "min": [
+      -36,
+      72,
+      -55
+    ],
+    "max": [
+      36,
+      97,
+      36
+    ]
+  },
+  "blocks": 60652,
+  "chunks": 42,
+  "navigation": {
+    "reachable_positions": 4940,
+    "independent_basement_exits": 2,
+    "spawn_checks": 6
+  },
+  "created_offline": true
+}

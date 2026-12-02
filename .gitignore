@@ -4,3 +4,5 @@ run/
 *.log
 __pycache__/
 *.pyc
+maps/DieOfDeath-TheBlockHQ/
+maps/DieOfDeath-TheBlockHQ.zip

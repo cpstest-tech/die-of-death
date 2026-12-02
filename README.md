@@ -4,7 +4,7 @@
 
 Plugin per **Paper 1.21.11 e Java 21**, senza mod da installare sui client. Una singola arena, almeno due giocatori. Porta in Minecraft il ciclo di gioco di Die of Death con **11 abilità classiche dei civili e i 5 killer classici**: Pursuer, Badware, Artful, Killdroid e Harken.
 
-È una reinterpretazione delle meccaniche per Minecraft: distanze, danni, animazioni, stamina, trappole e bilanciamento sono adattati. Include un resource pack con grafica e audio originali ispirati al gioco. Non contiene mappe, asset estratti da Roblox, negozio o tutte le aggiunte delle versioni più recenti. Include un'API per aggiungere game mode.
+È una reinterpretazione delle meccaniche per Minecraft: distanze, danni, animazioni, stamina, trappole e bilanciamento sono adattati. Include un resource pack con grafica e audio originali e il [mondo The Block HQ](maps/README.md), ispirati al gioco. Il negozio e tutte le aggiunte delle versioni più recenti di Roblox restano fuori da questa versione. Include un'API per aggiungere game mode.
 
 ![Anteprima degli oggetti del resource pack](art/preview.png)
 

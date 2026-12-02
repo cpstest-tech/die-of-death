@@ -1,0 +1,14 @@
+{
+  "validator": "Independent NBT 1.5.1 parser + Anvil region and palette checks",
+  "data_version": 4671,
+  "regions": 4,
+  "chunks": 42,
+  "block_cells_compared": 516096,
+  "block_types": 40,
+  "navigation": {
+    "reachable_positions": 4940,
+    "independent_basement_exits": 2,
+    "spawn_checks": 6
+  },
+  "minecraft_server_started": false
+}
