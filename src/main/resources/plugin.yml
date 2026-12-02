@@ -1,0 +1,15 @@
+name: DieOfDeath
+version: '${version}'
+main: dev.dieofdeath.paper.DieOfDeathPlugin
+api-version: '1.21.11'
+description: Die of Death inspired rounds, evilness and item abilities.
+author: Paolo
+commands:
+  dod:
+    description: Join, leave, choose a killer, or configure Die of Death.
+    usage: /dod help
+permissions:
+  dod.play:
+    default: true
+  dod.admin:
+    default: op
