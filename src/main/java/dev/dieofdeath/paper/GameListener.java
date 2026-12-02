@@ -16,8 +16,9 @@ final class GameListener implements Listener {
     private final Game g;
     GameListener(Game game) { g = game; }
     @EventHandler public void join(PlayerJoinEvent e) { g.recover(e.getPlayer()); }
-    @EventHandler public void quit(PlayerQuitEvent e) { g.leave(e.getPlayer()); }
-    @EventHandler public void kick(PlayerKickEvent e) { g.leave(e.getPlayer()); }
+    @EventHandler public void quit(PlayerQuitEvent e) { g.leave(e.getPlayer()); g.media.disconnect(e.getPlayer()); }
+    @EventHandler public void kick(PlayerKickEvent e) { g.leave(e.getPlayer()); g.media.disconnect(e.getPlayer()); }
+    @EventHandler public void resourcePack(PlayerResourcePackStatusEvent e) { g.media.status(e); }
     @EventHandler(priority = EventPriority.HIGHEST) public void interact(PlayerInteractEvent e) {
         Player p = e.getPlayer();
         if (!g.managed(p)) return;

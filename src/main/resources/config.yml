@@ -1,4 +1,16 @@
 # Paper 1.21.11, Java 21. One arena per server.
+resource-pack:
+  # Empty URL = the official pack bundled with this plugin release, with its matching SHA-1.
+  auto-send: true
+  required: false
+  url: ''
+  sha1: ''
+  custom-sounds: true
+  music: true
+  music-volume: 0.35
+  killer-outfits: true
+  # Enable only when everyone installed this exact pack manually.
+  assume-installed: false
 round:
   minimum-players: 2
   maximum-players: 9

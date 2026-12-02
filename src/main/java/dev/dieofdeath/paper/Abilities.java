@@ -21,6 +21,7 @@ final class Abilities {
     private enum Kind { BANANA, PAD, CARE_PAD, COMPUTER, WALL, MUSIC, BOT, PUPPET }
     private static final class Utility {
         final UUID owner; final Kind kind; final ArmorStand entity; final long expires;
+        ItemDisplay visual;
         int health, beeps; long nextTrigger; final Map<UUID, Long> touched = new HashMap<>();
         Utility(Player p, Kind kind, ArmorStand entity, long expires, int health) {
             owner = p.getUniqueId(); this.kind = kind; this.entity = entity; this.expires = expires; this.health = health;
@@ -47,6 +48,7 @@ final class Abilities {
         var s = g.data(p); s.selected = (s.selected + 1) % s.killer.specials.size();
         p.getInventory().setItem(0, g.killerItem(p));
         Game.tell(p, s.killer.specials.get(s.selected).label + " selected.");
+        g.media.cue(p, "event.cycle", Sound.UI_BUTTON_CLICK);
     }
     void primary(Player p) { if (g.alive(p) && g.killer(p)) use(p, g.data(p).killer.primary()); }
     void special(Player p) { if (g.alive(p) && g.killer(p)) use(p, g.data(p).killer.specials.get(g.data(p).selected)); }
@@ -62,6 +64,7 @@ final class Abilities {
         if (a == REPRESS && (s.noise < 15 || s.enragedUntil > g.tick)) { Game.tell(p, "Repress requires 15 Noise outside enrage."); return; }
         if (a == COPYWRITE && owned(p, Kind.MUSIC).size() >= 2) { Game.tell(p, "Repurpose an existing music box first (limit 2)."); return; }
         if (!cooldowns.use(p.getUniqueId(), a.id(), g.tick, duration(p, a))) return;
+        g.media.at(p.getLocation(), "ability." + a.id(), Sound.UI_BUTTON_CLICK, .65f, 1);
         switch (a) {
             case ADRENALINE -> {
                 s.lockUntil = g.tick + 210; effect(p, PotionEffectType.SPEED, 120, 2);
@@ -119,7 +122,7 @@ final class Abilities {
                     var attribute = Objects.requireNonNull(p.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH));
                     attribute.setBaseValue(Math.min(40, attribute.getBaseValue() + 1)); heal(p, 3);
                     s.maxStamina = Math.max(0, s.maxStamina - 5); s.stamina = Math.min(s.stamina, s.maxStamina);
-                    p.getWorld().playSound(p.getLocation(), Sound.ENTITY_PLAYER_BURP, .7f, 1);
+                    g.media.at(p.getLocation(), "ability.hotdog", Sound.ENTITY_PLAYER_BURP, .7f, 1);
                 }, true);
             }
             case PUNCH -> {
@@ -133,7 +136,7 @@ final class Abilities {
             case REVOLVER -> {
                 if (!s.loaded) {
                     s.rootUntil = g.tick + 60; s.lockUntil = g.tick + 60;
-                    later(p, 60, () -> { s.loaded = true; Game.tell(p, "Revolver reloaded."); }, true);
+                    later(p, 60, () -> { s.loaded = true; Game.tell(p, "Revolver reloaded."); g.media.cue(p, "event.reload", Sound.ITEM_ARMOR_EQUIP_IRON); }, true);
                 } else {
                     boolean showdown = showdown(); s.loaded = showdown; s.lockUntil = g.tick + 40;
                     effect(p, PotionEffectType.SLOWNESS, 20, 2);
@@ -149,7 +152,7 @@ final class Abilities {
             }
             case TAUNT -> {
                 Player target = nearest(p, g.enemies(p), 5);
-                p.getWorld().playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1, 1.8f);
+                g.media.at(p.getLocation(), "ability.taunt", Sound.ENTITY_VILLAGER_NO, 1, 1.8f);
                 if (target == null) { s.rootUntil = g.tick + 40; s.lockUntil = g.tick + 40; }
                 else {
                     s.shieldUntil = g.tick + 40;
@@ -179,7 +182,7 @@ final class Abilities {
                 s.rootUntil = g.tick + 40; s.lockUntil = g.tick + 40;
                 later(p, 40, () -> {
                     for (Player target : near(p.getLocation(), g.enemies(p), 32)) effect(target, PotionEffectType.SLOWNESS, 120, 1);
-                    p.getWorld().playSound(p.getLocation(), Sound.ENTITY_WOLF_GROWL, 2, .5f);
+                    g.media.at(p.getLocation(), "ability.howl", Sound.ENTITY_WOLF_GROWL, 2, .5f);
                 }, true);
             }
             case STALK -> {
@@ -321,13 +324,14 @@ final class Abilities {
             }
         }
         if (s.detonateUntil > g.tick && g.tick % 20 == 0) {
-            particles(p.getLocation(), Particle.SMOKE, 10); p.getWorld().playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 1.5f);
+            particles(p.getLocation(), Particle.SMOKE, 10); g.media.at(p.getLocation(), "event.bot_beep", Sound.BLOCK_NOTE_BLOCK_PLING, 1, 1.5f);
         }
         if (s.repressUntil > g.tick) {
             boolean red = (s.repressUntil - g.tick) % 80 < 35;
             if (red != s.redLight) {
                 s.redLight = red; s.redOrigin = p.getLocation();
                 p.sendTitle(red ? "§cRED — STOP" : "§aGREEN — MOVE", "Harken's Repress", 0, 35, 0);
+                g.media.cue(p, red ? "event.red_light" : "event.green_light", Sound.BLOCK_NOTE_BLOCK_PLING);
             }
         } else s.redLight = false;
         if (s.tetherUntil > g.tick) {
@@ -376,6 +380,7 @@ final class Abilities {
         if (s.shieldUntil > g.tick) return false;
         if (s.blockUntil > g.tick) {
             s.blockUntil = 0; heal(victim, 2); effect(victim, PotionEffectType.SPEED, 30, 1);
+            g.media.at(victim.getLocation(), "event.block_success", Sound.ITEM_SHIELD_BLOCK, .8f, 1);
             if (source != null && !source.equals(victim) && distance(source.getLocation(), victim.getLocation()) <= 8) g.data(source).lockUntil = g.tick + 40;
             if (!g.killer(victim)) g.award(victim, "successful-support");
             return false;
@@ -389,7 +394,7 @@ final class Abilities {
         }
         if (s.cloakUntil > g.tick) uncloak(victim, false);
         double remaining = victim.getHealth() - amount;
-        victim.playHurtAnimation(0); victim.getWorld().playSound(victim.getLocation(), Sound.ENTITY_PLAYER_HURT, .7f, 1);
+        victim.playHurtAnimation(0); g.media.at(victim.getLocation(), "event.hit", Sound.ENTITY_PLAYER_HURT, .7f, 1);
         if (g.killer(victim) && s.killer == Killer.HARKEN) noise(victim, Math.min(5, amount / 2));
         if (remaining <= 0) g.eliminate(victim); else victim.setHealth(Math.min(remaining, victim.getMaxHealth()));
         return true;
@@ -399,7 +404,10 @@ final class Abilities {
     private double heal(Player p, double amount) {
         if (!g.alive(p)) return 0;
         double previous = p.getHealth(); p.setHealth(Math.min(p.getMaxHealth(), previous + amount));
-        if (p.getHealth() > previous) particles(p.getLocation().add(0, 1, 0), Particle.HEART, 3);
+        if (p.getHealth() > previous) {
+            particles(p.getLocation().add(0, 1, 0), Particle.HEART, 3);
+            g.media.at(p.getLocation(), "event.heal", Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .35f, 1);
+        }
         return p.getHealth() - previous;
     }
     private void regen(Player source, Player target, double total, int seconds) {
@@ -425,7 +433,9 @@ final class Abilities {
         s.stunUntil = g.tick + ticks;
         s.interruptVersion++;
         s.immuneUntil = s.stunUntil + Math.round(g.plugin.getConfig().getDouble("combat.stun-immunity-seconds", 3) * 20);
-        s.flightUntil = 0; uncloak(p, true); p.setVelocity(new Vector()); return true;
+        s.flightUntil = 0; uncloak(p, true); p.setVelocity(new Vector());
+        g.media.at(p.getLocation(), "event.stun", Sound.BLOCK_ANVIL_LAND, .5f, 1);
+        return true;
     }
     private void effect(Player p, PotionEffectType effect, int duration, int amplifier) {
         if (g.alive(p)) p.addPotionEffect(new PotionEffect(effect, duration, amplifier, false, false, true));
@@ -451,6 +461,7 @@ final class Abilities {
         if (s.noise >= 100 && s.enragedUntil <= g.tick) {
             s.enragedUntil = g.tick + 600; s.rootUntil = g.tick + 25; s.lockUntil = g.tick + 25;
             g.announce("Harken is ENRAGED!");
+            g.media.broadcast("event.enrage", Sound.ENTITY_ENDER_DRAGON_GROWL);
         }
     }
     private void hide(Player p, boolean killer) {
@@ -478,21 +489,32 @@ final class Abilities {
             stand.setPersistent(false); stand.setVisible(false); stand.setGravity(false); stand.setSmall(kind != Kind.WALL);
             stand.setBasePlate(false); stand.setArms(false); stand.setInvulnerable(false); stand.setSilent(true);
             stand.addScoreboardTag("dod.utility");
-            Objects.requireNonNull(stand.getEquipment()).setHelmet(new ItemStack(material));
+            // The stand supplies a hitbox; the ItemDisplay positions the model at ground level.
             stand.customName(Component.text(kind.name().replace('_', ' '))); stand.setCustomNameVisible(true);
-            for (ArmorStand.LockType lock : ArmorStand.LockType.values())
-                for (org.bukkit.inventory.EquipmentSlot slot : List.of(org.bukkit.inventory.EquipmentSlot.HEAD, org.bukkit.inventory.EquipmentSlot.HAND,
-                        org.bukkit.inventory.EquipmentSlot.OFF_HAND, org.bukkit.inventory.EquipmentSlot.CHEST, org.bukkit.inventory.EquipmentSlot.LEGS, org.bukkit.inventory.EquipmentSlot.FEET))
-                    stand.addEquipmentLock(slot, lock);
         });
-        var u = new Utility(p, kind, entity, g.tick + ticks, hp); utilities.add(u); return u;
+        var u = new Utility(p, kind, entity, g.tick + ticks, hp);
+        String model = switch (kind) {
+            case BANANA -> "banana"; case PAD -> "pad"; case CARE_PAD -> "care_pad"; case COMPUTER -> "computer";
+            case WALL -> "wall"; case MUSIC -> "music"; case BOT -> "bot"; case PUPPET -> "puppet";
+        };
+        try {
+            u.visual = location.getWorld().spawn(location.clone().add(0, kind == Kind.WALL ? 1 : .5, 0), ItemDisplay.class, display -> {
+                display.setPersistent(false); display.addScoreboardTag("dod.utility");
+                display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+                display.setItemStack(Media.model(new ItemStack(material), "utility/" + model));
+                float height = kind == Kind.WALL ? 2 : 1;
+                display.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(), new org.joml.Quaternionf(),
+                        new org.joml.Vector3f(1, height, 1), new org.joml.Quaternionf()));
+            });
+        } catch (RuntimeException error) { entity.remove(); throw error; }
+        utilities.add(u); return u;
     }
-    private void remove(Utility u) { utilities.remove(u); u.entity.remove(); }
+    private void remove(Utility u) { utilities.remove(u); u.entity.remove(); if (u.visual != null) u.visual.remove(); }
     private List<Utility> owned(Player p, Kind kind) {
         return utilities.stream().filter(u -> u.owner.equals(p.getUniqueId()) && u.kind == kind && u.entity.isValid()).toList();
     }
     boolean utility(Entity entity) { return entity.getScoreboardTags().contains("dod.utility"); }
-    boolean knownUtility(Entity entity) { return utilities.stream().anyMatch(u -> u.entity.getUniqueId().equals(entity.getUniqueId())); }
+    boolean knownUtility(Entity entity) { return utilities.stream().anyMatch(u -> u.entity.getUniqueId().equals(entity.getUniqueId()) || u.visual != null && u.visual.getUniqueId().equals(entity.getUniqueId())); }
     void hitUtility(Player p, Entity entity) {
         var u = utilities.stream().filter(it -> it.entity.getUniqueId().equals(entity.getUniqueId())).findFirst().orElse(null);
         if (u == null || !g.alive(p) || g.killer(p) || g.data(p).stunUntil > g.tick || g.data(p).lockUntil > g.tick || g.data(p).cloakUntil > g.tick) return;
@@ -528,12 +550,12 @@ final class Abilities {
             case MUSIC -> {
                 Player target = near(at, g.enemies(owner), 7).stream().min(Comparator.comparingDouble(p -> distance(at, p.getLocation()))).orElse(null);
                 if (target != null) { effect(target, PotionEffectType.SLOWNESS, 10, 1); if (g.tick % 20 == 0) reveal(owner, target, 10); }
-                if (g.tick % 40 == 0) at.getWorld().playSound(at, Sound.BLOCK_NOTE_BLOCK_HARP, .5f, .7f);
+                if (g.tick % 40 == 0) g.media.at(at, "ability.copywrite", Sound.BLOCK_NOTE_BLOCK_HARP, .5f, .7f);
             }
             case BOT -> {
                 if (u.nextTrigger <= g.tick && !near(at, g.enemies(owner), 5).isEmpty()) {
                     u.nextTrigger = g.tick + 15; u.beeps++;
-                    at.getWorld().playSound(at, Sound.BLOCK_NOTE_BLOCK_PLING, 1, .6f + u.beeps * .2f);
+                    g.media.at(at, "event.bot_beep", Sound.BLOCK_NOTE_BLOCK_PLING, 1, .6f + u.beeps * .2f);
                     if (u.beeps >= 5) { remove(u); explosion(owner, at, 4, 5); }
                 }
             }
@@ -579,7 +601,7 @@ final class Abilities {
             if (target != null && p.hasLineOfSight(target)) direction = target.getEyeLocation().toVector().subtract(p.getEyeLocation().toVector()).normalize();
         }
         shots.add(new Shot(p, g.data(p), p.getEyeLocation(), direction.multiply(speed), radius, particle, impact));
-        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1, .7f);
+        g.media.at(p.getLocation(), "ability.eject", Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1, .7f);
     }
     private void updateShots() {
         for (Shot shot : List.copyOf(shots)) {
@@ -594,7 +616,7 @@ final class Abilities {
         }
     }
     private void explosion(Player owner, Location at, double radius, double amount) {
-        particles(at, Particle.EXPLOSION, 1); at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
+        particles(at, Particle.EXPLOSION, 1); g.media.at(at, "event.explosion", Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
         for (Player victim : near(at, g.enemies(owner), radius)) {
             var line = at.getWorld().rayTraceBlocks(at.clone().add(0, .1, 0), victim.getEyeLocation().toVector().subtract(at.toVector()).normalize(),
                     Math.max(.01, at.distance(victim.getEyeLocation()) - .3), FluidCollisionMode.NEVER, true);

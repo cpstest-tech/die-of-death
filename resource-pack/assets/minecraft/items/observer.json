@@ -1,0 +1,55 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "dieofdeath:ability/firewall_bypass",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/ability/firewall_bypass"
+        }
+      },
+      {
+        "when": "dieofdeath:killer/badware_icon",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/killer/badware_icon"
+        }
+      },
+      {
+        "when": "dieofdeath:killer/badware_firewall_bypass",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/killer/badware_firewall_bypass"
+        }
+      },
+      {
+        "when": "dieofdeath:killer/badware_bolt",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/killer/badware_bolt"
+        }
+      },
+      {
+        "when": "dieofdeath:killer/badware_rift",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/killer/badware_rift"
+        }
+      },
+      {
+        "when": "dieofdeath:utility/computer",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/utility/computer"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/observer"
+    }
+  }
+}

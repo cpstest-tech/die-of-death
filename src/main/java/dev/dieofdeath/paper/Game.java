@@ -26,6 +26,7 @@ final class Game {
     final Random random = new Random();
     final NamespacedKey itemKey, ownerKey;
     final Abilities abilities;
+    final Media media;
     final Menus menus;
     private final BossBar bar;
     private boolean handling;
@@ -44,7 +45,7 @@ final class Game {
         running = c.getBoolean("round.auto-start");
         engine.enabled(false); // Arena setup must be validated before the first countdown.
         itemKey = new NamespacedKey(plugin, "ability"); ownerKey = new NamespacedKey(plugin, "owner");
-        abilities = new Abilities(this); menus = new Menus(this);
+        media = new Media(this); abilities = new Abilities(this); menus = new Menus(this);
         bar = Bukkit.createBossBar("Die of Death", BarColor.RED, BarStyle.SOLID);
     }
     void startScheduler() {
@@ -69,6 +70,7 @@ final class Game {
             updateBar();
         }
         abilities.tick();
+        media.tick();
         if (tick % 5 == 0) hud();
         if (tick % 200 == 0) save();
     }
@@ -98,12 +100,14 @@ final class Game {
         engine.join(p.getUniqueId());
         p.closeInventory(); p.teleport(lobby()); p.setInvulnerable(true);
         bar.addPlayer(p); tell(p, "Queued. /dod leave to return. /dod killer to select your killer.");
+        media.offer(p, false);
         return true;
     }
     void leave(Player p) {
         if (!managed(p)) return;
         engine.leave(p.getUniqueId()); handleEvents();
         abilities.clearPlayer(p); players.remove(p.getUniqueId()); bar.removePlayer(p);
+        media.leave(p);
         restore(p, true); tell(p, "You left Die of Death.");
     }
     void recover(Player p) {
@@ -128,6 +132,7 @@ final class Game {
                     case RoundEngine.Eliminated e -> {
                         Player p = Bukkit.getPlayer(e.id());
                         if (p != null && !p.isDead()) {
+                            media.cue(p, "event.eliminated", Sound.ENTITY_WITHER_HURT);
                             abilities.clearPlayer(p); p.closeInventory(); p.getInventory().clear();
                             p.setGameMode(GameMode.SPECTATOR); tell(p, "Eliminated. You can spectate or /dod leave.");
                         }
@@ -136,6 +141,7 @@ final class Game {
                     case RoundEngine.LastMan e -> {
                         announce("LAST MAN STANDING — " + engine.view().remaining() + " seconds!");
                         abilities.lastMan();
+                        media.broadcast("event.last_man", Sound.ENTITY_ENDER_DRAGON_GROWL);
                     }
                     case RoundEngine.Finished e -> finish(e.result());
                 }
@@ -167,6 +173,7 @@ final class Game {
             }
         }
         announce("Deck of Death: choose your abilities!");
+        media.broadcast("event.round_draft", Sound.BLOCK_ENCHANTMENT_TABLE_USE);
     }
     void choose(Player p, int card) {
         var s = data(p);
@@ -194,8 +201,10 @@ final class Game {
                 tell(p, "LEFT CLICK: " + s.killer.primary().label + " | RIGHT CLICK: special | SHIFT+RIGHT CLICK or F: cycle special");
             } else for (int i = 0; i < s.loadout.size(); i++) p.getInventory().setItem(i, abilityItem(p, s.loadout.get(i)));
             p.getInventory().setHeldItemSlot(0);
+            media.dress(p);
         }
         save(); announce("The round has begun! Survive until the timer ends.");
+        media.broadcast("event.round_start", Sound.ENTITY_WITHER_SPAWN);
     }
     private List<Player> alivePlayersIncludingDraft() {
         return engine.view().alive().stream().map(Bukkit::getPlayer).filter(Objects::nonNull).toList();
@@ -208,6 +217,7 @@ final class Game {
         announce(switch (result.winner()) {
             case KILLERS -> "Killers win! "; case CIVILIANS -> "Civilians win! "; case ABORTED -> "Round cancelled. ";
         } + result.reason());
+        media.broadcast("event.round_end", Sound.UI_TOAST_CHALLENGE_COMPLETE);
         abilities.clear();
         for (UUID id : result.roles().keySet()) {
             Player p = Bukkit.getPlayer(id);
@@ -220,7 +230,7 @@ final class Game {
     void shutdown() {
         engine.stop(); handleEvents(); abilities.clear();
         for (UUID id : engine.queued()) { Player p = Bukkit.getPlayer(id); if (p != null) restore(p, true); }
-        bar.removeAll(); save();
+        media.shutdown(); bar.removeAll(); save();
     }
     void save() {
         try { store.save(evilness); }
@@ -234,9 +244,10 @@ final class Game {
     }
     ItemStack killerItem(Player p) {
         var s = data(p); Ability selected = s.killer.specials.get(s.selected);
-        return item(p, s.killer.item, s.killer.label + " • " + selected.label, "killer", List.of(
+        return Media.model(item(p, s.killer.item, s.killer.label + " • " + selected.label, "killer", List.of(
                 "Left click: " + s.killer.primary().label, "Right click: " + selected.label,
-                "Shift + right click / F: next special", selected.description));
+                "Shift + right click / F: next special", selected.description)),
+                "killer/" + s.killer.name().toLowerCase(Locale.ROOT) + "_" + selected.id());
     }
     private ItemStack item(Player p, Material material, String label, String id, List<String> lore) {
         ItemStack item = new ItemStack(material); var meta = item.getItemMeta();
@@ -244,7 +255,9 @@ final class Game {
         meta.lore(lore.stream().map(line -> Component.text(line, NamedTextColor.GRAY)).toList());
         meta.getPersistentDataContainer().set(itemKey, PersistentDataType.STRING, id);
         meta.getPersistentDataContainer().set(ownerKey, PersistentDataType.STRING, p.getUniqueId().toString());
-        item.setItemMeta(meta); return item;
+        if (media.loaded(p)) meta.setTooltipStyle(new NamespacedKey("dieofdeath", "dieofdeath"));
+        item.setItemMeta(meta);
+        return id.equals("killer") ? item : Media.model(item, "ability/" + id);
     }
     String itemId(Player p, ItemStack item) {
         if (item == null || !item.hasItemMeta()) return null;

@@ -1,0 +1,48 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "dieofdeath:ability/cleave",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/ability/cleave"
+        }
+      },
+      {
+        "when": "dieofdeath:killer/pursuer_icon",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/killer/pursuer_icon"
+        }
+      },
+      {
+        "when": "dieofdeath:killer/pursuer_cleave",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/killer/pursuer_cleave"
+        }
+      },
+      {
+        "when": "dieofdeath:killer/pursuer_howl",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/killer/pursuer_howl"
+        }
+      },
+      {
+        "when": "dieofdeath:killer/pursuer_stalk",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/killer/pursuer_stalk"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/iron_axe"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "dieofdeath:head/pursuer",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/head/pursuer"
+        }
+      },
+      {
+        "when": "dieofdeath:head/badware",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/head/badware"
+        }
+      },
+      {
+        "when": "dieofdeath:head/artful",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/head/artful"
+        }
+      },
+      {
+        "when": "dieofdeath:head/killdroid",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/head/killdroid"
+        }
+      },
+      {
+        "when": "dieofdeath:head/harken",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/head/harken"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/carved_pumpkin"
+    }
+  }
+}

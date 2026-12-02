@@ -1,0 +1,284 @@
+{
+  "blaze_rod": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/blaze_rod"
+    }
+  },
+  "brick": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/brick"
+    }
+  },
+  "bricks": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/bricks"
+    }
+  },
+  "bundle": {
+    "model": {
+      "type": "minecraft:select",
+      "cases": [
+        {
+          "model": {
+            "type": "minecraft:condition",
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "minecraft:item/bundle"
+            },
+            "on_true": {
+              "type": "minecraft:composite",
+              "models": [
+                {
+                  "type": "minecraft:model",
+                  "model": "minecraft:item/bundle_open_back"
+                },
+                {
+                  "type": "minecraft:bundle/selected_item"
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "minecraft:item/bundle_open_front"
+                }
+              ]
+            },
+            "property": "minecraft:bundle/has_selected_item"
+          },
+          "when": "gui"
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "minecraft:item/bundle"
+      },
+      "property": "minecraft:display_context"
+    }
+  },
+  "carved_pumpkin": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/carved_pumpkin"
+    }
+  },
+  "cooked_beef": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/cooked_beef"
+    }
+  },
+  "dispenser": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/dispenser"
+    }
+  },
+  "echo_shard": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/echo_shard"
+    }
+  },
+  "ender_eye": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/ender_eye"
+    }
+  },
+  "ender_pearl": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/ender_pearl"
+    }
+  },
+  "feather": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/feather"
+    }
+  },
+  "fire_charge": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/fire_charge"
+    }
+  },
+  "firework_rocket": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/firework_rocket"
+    }
+  },
+  "glistering_melon_slice": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/glistering_melon_slice"
+    }
+  },
+  "goat_horn": {
+    "model": {
+      "type": "minecraft:condition",
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "minecraft:item/goat_horn"
+      },
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "minecraft:item/tooting_goat_horn"
+      },
+      "property": "minecraft:using_item"
+    }
+  },
+  "iron_axe": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/iron_axe"
+    }
+  },
+  "iron_horse_armor": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/iron_horse_armor"
+    }
+  },
+  "iron_sword": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/iron_sword"
+    }
+  },
+  "jukebox": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/jukebox"
+    }
+  },
+  "light_weighted_pressure_plate": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/light_weighted_pressure_plate"
+    }
+  },
+  "lightning_rod": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/lightning_rod"
+    }
+  },
+  "lime_concrete": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/lime_concrete"
+    }
+  },
+  "observer": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/observer"
+    }
+  },
+  "paper": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/paper"
+    }
+  },
+  "phantom_membrane": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/phantom_membrane"
+    }
+  },
+  "player_head": {
+    "model": {
+      "type": "minecraft:special",
+      "base": "minecraft:item/template_skull",
+      "model": {
+        "type": "minecraft:player_head"
+      }
+    }
+  },
+  "shield": {
+    "model": {
+      "type": "minecraft:condition",
+      "on_false": {
+        "type": "minecraft:special",
+        "base": "minecraft:item/shield",
+        "model": {
+          "type": "minecraft:shield"
+        }
+      },
+      "on_true": {
+        "type": "minecraft:special",
+        "base": "minecraft:item/shield_blocking",
+        "model": {
+          "type": "minecraft:shield"
+        }
+      },
+      "property": "minecraft:using_item"
+    }
+  },
+  "sugar": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/sugar"
+    }
+  },
+  "tnt": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/tnt"
+    }
+  },
+  "trident": {
+    "model": {
+      "type": "minecraft:select",
+      "cases": [
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/trident"
+          },
+          "when": [
+            "gui",
+            "ground",
+            "fixed",
+            "on_shelf"
+          ]
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:condition",
+        "on_false": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/trident_in_hand",
+          "model": {
+            "type": "minecraft:trident"
+          }
+        },
+        "on_true": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/trident_throwing",
+          "model": {
+            "type": "minecraft:trident"
+          }
+        },
+        "property": "minecraft:using_item"
+      },
+      "property": "minecraft:display_context"
+    }
+  },
+  "yellow_concrete": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/yellow_concrete"
+    }
+  },
+  "yellow_dye": {
+    "model": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/yellow_dye"
+    }
+  }
+}

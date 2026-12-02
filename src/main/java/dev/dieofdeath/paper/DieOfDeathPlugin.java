@@ -58,6 +58,7 @@ public class DieOfDeathPlugin extends JavaPlugin implements CommandExecutor, Tab
             switch (sub) {
                 case "join" -> game.join(player(sender));
                 case "leave" -> game.leave(player(sender));
+                case "pack" -> game.media.offer(player(sender), true);
                 case "choose" -> { if (args.length < 2) game.menus.draft(player(sender)); else game.choose(player(sender), Integer.parseInt(args[1])); }
                 case "killer" -> {
                     Player p = player(sender);
@@ -77,7 +78,7 @@ public class DieOfDeathPlugin extends JavaPlugin implements CommandExecutor, Tab
                     sender.sendMessage("Stamina is shown in the XP bar. /dod killer selects your preferred killer before a round.");
                 }
                 default -> {
-                    sender.sendMessage("/dod join | leave | killer [name] | choose [1-3] | status | abilities");
+                    sender.sendMessage("/dod join | leave | killer [name] | choose [1-3] | status | abilities | pack");
                     if (sender.hasPermission("dod.admin")) sender.sendMessage("Admin: setlobby | setkiller | addspawn | clearspawns | start | stop | mode <id> | evilness <online-player> <amount>");
                 }
             }
@@ -126,7 +127,7 @@ public class DieOfDeathPlugin extends JavaPlugin implements CommandExecutor, Tab
     @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> result = List.of();
         if (args.length == 1) {
-            var list = new ArrayList<>(List.of("join", "leave", "killer", "choose", "status", "abilities", "help"));
+            var list = new ArrayList<>(List.of("join", "leave", "killer", "choose", "status", "abilities", "pack", "help"));
             if (sender.hasPermission("dod.admin")) list.addAll(List.of("start", "stop", "setlobby", "setkiller", "addspawn", "clearspawns", "mode", "evilness"));
             result = list;
         } else if (args.length == 2 && args[0].equalsIgnoreCase("killer")) result = Arrays.stream(Killer.values()).map(k -> k.name().toLowerCase(Locale.ROOT)).toList();

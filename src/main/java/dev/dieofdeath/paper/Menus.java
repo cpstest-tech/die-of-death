@@ -24,7 +24,7 @@ final class Menus {
         for (int i = 0; i < 3; i++) {
             var pair = s.cards.get(i);
             menu.inventory.setItem(11 + i * 2, icon(Material.PAPER, "Card " + (i + 1) + ": " + pair.get(0).label + " + " + pair.get(1).label,
-                    List.of(pair.get(0).description, pair.get(1).description, "Click to select")));
+                    List.of(pair.get(0).description, pair.get(1).description, "Click to select"), "card/" + (i + 1)));
         }
         p.openInventory(menu.inventory);
     }
@@ -32,7 +32,7 @@ final class Menus {
         Holder menu = new Holder("killers", p, "Choose your killer");
         int index = 0;
         for (Killer k : Killer.values()) menu.inventory.setItem(10 + index++, icon(k.item, k.label,
-                k.specials.stream().map(a -> a.label + ": " + a.description).toList()));
+                k.specials.stream().map(a -> a.label + ": " + a.description).toList(), "killer/" + k.name().toLowerCase(Locale.ROOT) + "_icon"));
         p.openInventory(menu.inventory);
     }
     void click(Player p, Holder holder, int slot) {
@@ -45,9 +45,9 @@ final class Menus {
             Game.tell(p, "Preferred killer: " + k.label); p.closeInventory();
         }
     }
-    private ItemStack icon(Material material, String label, List<String> lines) {
+    private ItemStack icon(Material material, String label, List<String> lines, String model) {
         ItemStack item = new ItemStack(material); var meta = item.getItemMeta();
         meta.displayName(Component.text(label, NamedTextColor.GOLD));
-        meta.lore(lines.stream().map(line -> Component.text(line, NamedTextColor.GRAY)).toList()); item.setItemMeta(meta); return item;
+        meta.lore(lines.stream().map(line -> Component.text(line, NamedTextColor.GRAY)).toList()); item.setItemMeta(meta); return Media.model(item, model);
     }
 }

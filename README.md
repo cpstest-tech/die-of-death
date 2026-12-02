@@ -4,17 +4,42 @@
 
 Plugin per **Paper 1.21.11 e Java 21**, senza mod da installare sui client. Una singola arena, almeno due giocatori. Porta in Minecraft il ciclo di gioco di Die of Death con **11 abilità classiche dei civili e i 5 killer classici**: Pursuer, Badware, Artful, Killdroid e Harken.
 
-È una reinterpretazione delle meccaniche per Minecraft: distanze, danni, animazioni, stamina, trappole e bilanciamento sono adattati. Non include le mappe, i modelli, gli audio Roblox, le skin, il negozio o tutte le aggiunte delle versioni più recenti di Roblox. Include un'API per aggiungere game mode.
+È una reinterpretazione delle meccaniche per Minecraft: distanze, danni, animazioni, stamina, trappole e bilanciamento sono adattati. Include un resource pack con grafica e audio originali ispirati al gioco. Non contiene mappe, asset estratti da Roblox, negozio o tutte le aggiunte delle versioni più recenti. Include un'API per aggiungere game mode.
+
+![Anteprima degli oggetti del resource pack](art/preview.png)
 
 ## Installazione rapida
 
-1. Copia `build/libs/DieOfDeath-1.0.0.jar` nella cartella `plugins/` del server Paper **1.21.11**.
+1. Copia `build/libs/DieOfDeath-1.1.0.jar` nella cartella `plugins/` del server Paper **1.21.11**.
 2. Avvia il server. Da operatore, posizionati nella lobby e usa `/dod setlobby`.
 3. Posizionati nello spawn del killer e usa `/dod setkiller`.
 4. Posizionati negli spawn dei civili e usa `/dod addspawn` per ciascuno. Killer e civili devono essere nello stesso mondo. Gli spawn richiedono pavimento solido e spazio libero sopra.
 5. Almeno due giocatori usano `/dod join`. Il conto alla rovescia parte automaticamente. `/dod start` anticipa l'intervallo, mantenendo il requisito minimo di giocatori.
 
 La lobby può essere in un altro mondo. Il plugin non costruisce un'arena: prepara una mappa con nascondigli, passaggi e ostacoli. Per nove giocatori, configura diversi spawn civili distanziati dallo spawn del killer. Usa preferibilmente un server dedicato alla modalità.
+
+## Resource pack e suoni
+
+Scarica **plugin e pack abbinati** dalla [release v1.1.0](https://github.com/cpstest-tech/die-of-death/releases/tag/v1.1.0). Il pack è `DieOfDeath-Pack-1.1.0.zip`, per Minecraft Java **1.21.11**; il formato risorse è 75.0, verificato nella [documentazione ufficiale Mojang](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-11).
+
+- **Installazione automatica:** con il plugin aggiornato, `/dod join` propone il download del pack pubblicato nella stessa release. Accetta la richiesta di Minecraft. `/dod pack` ripropone il download.
+- **Installazione manuale:** copia lo ZIP, senza estrarlo, in `.minecraft/resourcepacks/` e attivalo dalle opzioni risorse. Se disattivi il download automatico e tutti usano il pack manualmente, imposta `resource-pack.assume-installed: true` per attivare l'audio personalizzato.
+- **Compatibilità vanilla:** gli oggetti usano stringhe CustomModelData con fallback alle definizioni vanilla originali. Senza pack restano gli oggetti Minecraft e i suoni vanilla; rifiutare il download non impedisce di giocare con la configurazione predefinita. Il pack viene aggiunto agli eventuali pack del server già presenti.
+
+Contenuto: **39 texture PNG, 64 varianti di oggetti e 53 eventi audio**. Le icone coprono le 11 abilità civili e i cinque killer; le varianti includono le speciali selezionate, le carte del draft, le cinque maschere e otto utilità. Armi, maschere, computer, muri, pad, music box, killbot e pupazzi hanno modelli dedicati. I modelli delle utilità usano ItemDisplay, con hitbox separate.
+
+L'audio comprende **44 effetti e 9 musiche originali**: un tema per killer, lobby, draft, ambientazione e Last Man Standing. Il plugin cambia musica in base al round e alla vicinanza del killer, riproduce gli effetti per abilità, danni, cure, parate e avvisi, e interrompe la propria musica all'uscita. I sottotitoli sono inclusi. Sono ricreazioni originali, non le registrazioni o le canzoni del gioco Roblox.
+
+La sezione `resource-pack` di `config.yml` controlla invio automatico, obbligatorietà, suoni, musica, volume e outfit dei killer. URL e SHA-1 vuoti selezionano il pack della release del plugin, il cui hash è incorporato in compilazione. Per un hosting diverso, imposta sia `url` HTTPS sia `sha1` dello ZIP. `required: true` attiva il comportamento di Minecraft che disconnette chi rifiuta il pack.
+
+I sorgenti sono in `resource-pack/`, l'atlante originale e la provenienza in `art/`. Per rigenerare gli asset servono Python 3, Pillow e ffmpeg:
+
+```bash
+python3 scripts/build_assets.py
+./gradlew build
+```
+
+La normale compilazione non rigenera immagini o audio: usa gli asset già presenti e crea lo ZIP riproducibile in `build/resource-pack/`. `scripts/verify_pack.py` controlla riferimenti di modelli e texture, fallback vanilla, file PNG, Ogg Vorbis, sottotitoli e contenuto dello ZIP.
 
 ## Controlli
 
@@ -87,6 +112,7 @@ I muri di Artful sono barriere di movimento rappresentate da entità, non blocch
 | `/dod choose [1-3]` | `dod.play` | Sceglie la carta durante il draft |
 | `/dod status` | `dod.play` | Stato del round e propria Evilness |
 | `/dod abilities` | `dod.play` | Promemoria dei controlli |
+| `/dod pack` | `dod.play` | Propone di nuovo il resource pack |
 | `/dod setlobby` | `dod.admin` | Imposta la lobby |
 | `/dod setkiller` | `dod.admin` | Imposta lo spawn killer |
 | `/dod addspawn` | `dod.admin` | Aggiunge uno spawn civile |
@@ -112,7 +138,7 @@ Con un **JDK 21 completo** e accesso ai repository Maven:
 ./gradlew build
 ```
 
-Il risultato è `build/libs/DieOfDeath-1.0.0.jar`. Le dipendenze Paper sono `compileOnly`: sono fornite dal server, non richiedono altri plugin. MockBukkit è usato esclusivamente dai test.
+I risultati sono `build/libs/DieOfDeath-1.1.0.jar` e `build/resource-pack/DieOfDeath-Pack-1.1.0.zip`. Le dipendenze Paper sono `compileOnly`: sono fornite dal server, non richiedono altri plugin. MockBukkit è usato esclusivamente dai test. La build richiede anche Python 3 per validare il pack, senza pacchetti Python aggiuntivi.
 
 ```bash
 ./gradlew coreTest smokeTest
@@ -120,7 +146,7 @@ Il risultato è `build/libs/DieOfDeath-1.0.0.jar`. Le dipendenze Paper sono `com
 bash scripts/test-core.sh
 ```
 
-I test includono selezione Evilness e parità, timer, abbandoni, annullamenti del draft, Last Man Standing, cooldown, modalità con più killer, avvio Paper simulato, consegna degli oggetti, proprietà degli oggetti e ripristino dell'inventario. Il test MockBukkit modella un pavimento piatto perché la libreria non implementa `Block.isPassable`.
+I test includono selezione Evilness e parità, timer, abbandoni, annullamenti del draft, Last Man Standing, cooldown, modalità con più killer, avvio Paper simulato, consegna degli oggetti, proprietà degli oggetti, asset selezionati, hash dello ZIP, stati del download e ripristino dell'inventario. Il test MockBukkit modella un pavimento piatto perché la libreria non implementa `Block.isPassable`. La versione 4.116.3 di MockBukkit perde CustomModelDataComponent nel clone di ItemMeta: i test controllano il componente prima di quel clone e la chiave persistente di aspetto dopo il clone.
 
 Le verifiche automatiche non sostituiscono una partita con client reali: mira, collisioni, sensazione del movimento, anti-cheat e bilanciamento vanno provati sul server.
 

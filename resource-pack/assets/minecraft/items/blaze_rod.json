@@ -1,0 +1,48 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "dieofdeath:ability/immolate",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/ability/immolate"
+        }
+      },
+      {
+        "when": "dieofdeath:killer/artful_icon",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/killer/artful_icon"
+        }
+      },
+      {
+        "when": "dieofdeath:killer/artful_implement",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/killer/artful_implement"
+        }
+      },
+      {
+        "when": "dieofdeath:killer/artful_copywrite",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/killer/artful_copywrite"
+        }
+      },
+      {
+        "when": "dieofdeath:killer/artful_repurpose",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/killer/artful_repurpose"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/blaze_rod"
+    }
+  }
+}

@@ -1,0 +1,426 @@
+{
+  "ability.adrenaline": {
+    "subtitle": "subtitles.dieofdeath.adrenaline",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/adrenaline"
+      }
+    ]
+  },
+  "ability.banana": {
+    "subtitle": "subtitles.dieofdeath.banana",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/banana"
+      }
+    ]
+  },
+  "ability.block": {
+    "subtitle": "subtitles.dieofdeath.block",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/block"
+      }
+    ]
+  },
+  "ability.bonus_pad": {
+    "subtitle": "subtitles.dieofdeath.bonus_pad",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/bonus_pad"
+      }
+    ]
+  },
+  "ability.caretaker": {
+    "subtitle": "subtitles.dieofdeath.caretaker",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/caretaker"
+      }
+    ]
+  },
+  "ability.cloak": {
+    "subtitle": "subtitles.dieofdeath.cloak",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/cloak"
+      }
+    ]
+  },
+  "ability.dash": {
+    "subtitle": "subtitles.dieofdeath.dash",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/dash"
+      }
+    ]
+  },
+  "ability.hotdog": {
+    "subtitle": "subtitles.dieofdeath.hotdog",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/hotdog"
+      }
+    ]
+  },
+  "ability.punch": {
+    "subtitle": "subtitles.dieofdeath.punch",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/punch"
+      }
+    ]
+  },
+  "ability.revolver": {
+    "subtitle": "subtitles.dieofdeath.revolver",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/revolver"
+      }
+    ]
+  },
+  "ability.taunt": {
+    "subtitle": "subtitles.dieofdeath.taunt",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/taunt"
+      }
+    ]
+  },
+  "ability.swing": {
+    "subtitle": "subtitles.dieofdeath.swing",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/swing"
+      }
+    ]
+  },
+  "ability.eject": {
+    "subtitle": "subtitles.dieofdeath.eject",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/eject"
+      }
+    ]
+  },
+  "ability.cleave": {
+    "subtitle": "subtitles.dieofdeath.cleave",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/cleave"
+      }
+    ]
+  },
+  "ability.howl": {
+    "subtitle": "subtitles.dieofdeath.howl",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/howl"
+      }
+    ]
+  },
+  "ability.stalk": {
+    "subtitle": "subtitles.dieofdeath.stalk",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/stalk"
+      }
+    ]
+  },
+  "ability.firewall_bypass": {
+    "subtitle": "subtitles.dieofdeath.firewall_bypass",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/firewall_bypass"
+      }
+    ]
+  },
+  "ability.bolt": {
+    "subtitle": "subtitles.dieofdeath.bolt",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/bolt"
+      }
+    ]
+  },
+  "ability.rift": {
+    "subtitle": "subtitles.dieofdeath.rift",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/rift"
+      }
+    ]
+  },
+  "ability.implement": {
+    "subtitle": "subtitles.dieofdeath.implement",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/implement"
+      }
+    ]
+  },
+  "ability.copywrite": {
+    "subtitle": "subtitles.dieofdeath.copywrite",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/copywrite"
+      }
+    ]
+  },
+  "ability.repurpose": {
+    "subtitle": "subtitles.dieofdeath.repurpose",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/repurpose"
+      }
+    ]
+  },
+  "ability.flight": {
+    "subtitle": "subtitles.dieofdeath.flight",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/flight"
+      }
+    ]
+  },
+  "ability.deploy": {
+    "subtitle": "subtitles.dieofdeath.deploy",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/deploy"
+      }
+    ]
+  },
+  "ability.detonate": {
+    "subtitle": "subtitles.dieofdeath.detonate",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/detonate"
+      }
+    ]
+  },
+  "ability.repress": {
+    "subtitle": "subtitles.dieofdeath.repress",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/repress"
+      }
+    ]
+  },
+  "ability.tangle": {
+    "subtitle": "subtitles.dieofdeath.tangle",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/tangle"
+      }
+    ]
+  },
+  "ability.immolate": {
+    "subtitle": "subtitles.dieofdeath.immolate",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/immolate"
+      }
+    ]
+  },
+  "event.cycle": {
+    "subtitle": "subtitles.dieofdeath.cycle",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/cycle"
+      }
+    ]
+  },
+  "event.reload": {
+    "subtitle": "subtitles.dieofdeath.reload",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/reload"
+      }
+    ]
+  },
+  "event.hit": {
+    "subtitle": "subtitles.dieofdeath.hit",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/hit"
+      }
+    ]
+  },
+  "event.heal": {
+    "subtitle": "subtitles.dieofdeath.heal",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/heal"
+      }
+    ]
+  },
+  "event.stun": {
+    "subtitle": "subtitles.dieofdeath.stun",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/stun"
+      }
+    ]
+  },
+  "event.block_success": {
+    "subtitle": "subtitles.dieofdeath.block_success",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/block_success"
+      }
+    ]
+  },
+  "event.bot_beep": {
+    "subtitle": "subtitles.dieofdeath.bot_beep",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/bot_beep"
+      }
+    ]
+  },
+  "event.explosion": {
+    "subtitle": "subtitles.dieofdeath.explosion",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/explosion"
+      }
+    ]
+  },
+  "event.enrage": {
+    "subtitle": "subtitles.dieofdeath.enrage",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/enrage"
+      }
+    ]
+  },
+  "event.round_draft": {
+    "subtitle": "subtitles.dieofdeath.round_draft",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/round_draft"
+      }
+    ]
+  },
+  "event.round_start": {
+    "subtitle": "subtitles.dieofdeath.round_start",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/round_start"
+      }
+    ]
+  },
+  "event.round_end": {
+    "subtitle": "subtitles.dieofdeath.round_end",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/round_end"
+      }
+    ]
+  },
+  "event.last_man": {
+    "subtitle": "subtitles.dieofdeath.last_man",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/last_man"
+      }
+    ]
+  },
+  "event.red_light": {
+    "subtitle": "subtitles.dieofdeath.red_light",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/red_light"
+      }
+    ]
+  },
+  "event.green_light": {
+    "subtitle": "subtitles.dieofdeath.green_light",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/green_light"
+      }
+    ]
+  },
+  "event.eliminated": {
+    "subtitle": "subtitles.dieofdeath.eliminated",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/eliminated"
+      }
+    ]
+  },
+  "music.lobby": {
+    "sounds": [
+      {
+        "name": "dieofdeath:music/lobby",
+        "stream": true
+      }
+    ]
+  },
+  "music.draft": {
+    "sounds": [
+      {
+        "name": "dieofdeath:music/draft",
+        "stream": true
+      }
+    ]
+  },
+  "music.ambient": {
+    "sounds": [
+      {
+        "name": "dieofdeath:music/ambient",
+        "stream": true
+      }
+    ]
+  },
+  "music.last_man": {
+    "sounds": [
+      {
+        "name": "dieofdeath:music/last_man",
+        "stream": true
+      }
+    ]
+  },
+  "music.pursuer": {
+    "sounds": [
+      {
+        "name": "dieofdeath:music/pursuer",
+        "stream": true
+      }
+    ]
+  },
+  "music.badware": {
+    "sounds": [
+      {
+        "name": "dieofdeath:music/badware",
+        "stream": true
+      }
+    ]
+  },
+  "music.artful": {
+    "sounds": [
+      {
+        "name": "dieofdeath:music/artful",
+        "stream": true
+      }
+    ]
+  },
+  "music.killdroid": {
+    "sounds": [
+      {
+        "name": "dieofdeath:music/killdroid",
+        "stream": true
+      }
+    ]
+  },
+  "music.harken": {
+    "sounds": [
+      {
+        "name": "dieofdeath:music/harken",
+        "stream": true
+      }
+    ]
+  }
+}
