@@ -103,6 +103,38 @@
       }
     ]
   },
+  "ability.stab": {
+    "subtitle": "subtitles.dieofdeath.stab",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/stab"
+      }
+    ]
+  },
+  "ability.pummel": {
+    "subtitle": "subtitles.dieofdeath.pummel",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/pummel"
+      }
+    ]
+  },
+  "ability.light_piercer": {
+    "subtitle": "subtitles.dieofdeath.light_piercer",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/light_piercer"
+      }
+    ]
+  },
+  "ability.tangle": {
+    "subtitle": "subtitles.dieofdeath.tangle",
+    "sounds": [
+      {
+        "name": "dieofdeath:fx/tangle"
+      }
+    ]
+  },
   "ability.cleave": {
     "subtitle": "subtitles.dieofdeath.cleave",
     "sounds": [
@@ -207,11 +239,11 @@
       }
     ]
   },
-  "ability.tangle": {
-    "subtitle": "subtitles.dieofdeath.tangle",
+  "ability.agitation": {
+    "subtitle": "subtitles.dieofdeath.agitation",
     "sounds": [
       {
-        "name": "dieofdeath:fx/tangle"
+        "name": "dieofdeath:fx/agitation"
       }
     ]
   },

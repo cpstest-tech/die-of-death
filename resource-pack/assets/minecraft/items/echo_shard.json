@@ -26,10 +26,10 @@
         }
       },
       {
-        "when": "dieofdeath:killer/harken_tangle",
+        "when": "dieofdeath:killer/harken_agitation",
         "model": {
           "type": "minecraft:model",
-          "model": "dieofdeath:item/killer/harken_tangle"
+          "model": "dieofdeath:item/killer/harken_agitation"
         }
       },
       {

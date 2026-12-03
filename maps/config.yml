@@ -15,7 +15,7 @@ resource-pack:
 round:
   minimum-players: 2
   maximum-players: 9
-  intermission-seconds: 20
+  intermission-seconds: 30
   draft-seconds: 15
   duration-seconds: 180
   ending-seconds: 8

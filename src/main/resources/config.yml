@@ -8,13 +8,18 @@ resource-pack:
   custom-sounds: true
   music: true
   music-volume: 0.35
+  # Optional sound IDs in your server resource pack. Empty uses the bundled LMS music.
+  lms-music:
+    showtime: {sound: '', seconds: 12}
+    vigilante-shootdown: {sound: '', seconds: 12}
+    careless: {sound: '', seconds: 12}
   killer-outfits: true
   # Enable only when everyone installed this exact pack manually.
   assume-installed: false
 round:
   minimum-players: 2
   maximum-players: 9
-  intermission-seconds: 20
+  intermission-seconds: 30
   draft-seconds: 15
   duration-seconds: 180
   ending-seconds: 8
@@ -61,9 +66,13 @@ abilities:
   flight: {cooldown: 20.0}
   deploy: {cooldown: 15.0}
   detonate: {cooldown: 35.0}
-  repress: {cooldown: 60.0}
+  repress: {cooldown: 25.0}
   tangle: {cooldown: 25.0}
   immolate: {cooldown: 35.0}
+  stab: {cooldown: 1.0}
+  agitation: {cooldown: 25.0}
+  pummel: {cooldown: 35.0}
+  light_piercer: {cooldown: 25.0}
 # Set with /dod setlobby, /dod setkiller, /dod addspawn.
 arena:
   lobby: null

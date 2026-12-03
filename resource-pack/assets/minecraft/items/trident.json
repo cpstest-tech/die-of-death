@@ -10,6 +10,27 @@
           "type": "minecraft:model",
           "model": "dieofdeath:item/ability/tangle"
         }
+      },
+      {
+        "when": "dieofdeath:ability/agitation",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/ability/agitation"
+        }
+      },
+      {
+        "when": "dieofdeath:ability/pummel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/ability/pummel"
+        }
+      },
+      {
+        "when": "dieofdeath:ability/light_piercer",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/ability/light_piercer"
+        }
       }
     ],
     "fallback": {

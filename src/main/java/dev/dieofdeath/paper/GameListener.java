@@ -40,9 +40,14 @@ final class GameListener implements Listener {
         if (!g.managed(e.getPlayer())) return;
         e.setCancelled(true);
         if ("killer".equals(g.itemId(e.getPlayer(), e.getMainHandItem()))
-                || "killer".equals(g.itemId(e.getPlayer(), e.getOffHandItem()))) g.abilities.cycle(e.getPlayer());
+                || "killer".equals(g.itemId(e.getPlayer(), e.getOffHandItem()))) {
+            Player p = e.getPlayer();
+            if (p.isSneaking() && g.alive(p) && g.data(p).killer == Killer.HARKEN) g.abilities.enrage(p);
+            else g.abilities.cycle(p);
+        }
     }
     @EventHandler(priority = EventPriority.HIGHEST) public void damage(EntityDamageEvent e) {
+        if (g.lobbyDisplay.tagged(e.getEntity())) { e.setCancelled(true); return; }
         if (g.abilities.utility(e.getEntity())) {
             e.setCancelled(true);
             if (e instanceof EntityDamageByEntityEvent by && by.getDamager() instanceof Player p) g.abilities.hitUtility(p, e.getEntity());
@@ -82,7 +87,7 @@ final class GameListener implements Listener {
         if (!moving) return;
         if (g.engine.view().state() == RoundEngine.State.DRAFT || g.abilities.blocksMovement(p, to)) {
             Location stop = from.clone(); stop.setYaw(to.getYaw()); stop.setPitch(to.getPitch()); e.setTo(stop);
-        } else g.abilities.moved(p, from, to);
+        }
     }
     @EventHandler(priority = EventPriority.HIGHEST) public void teleport(PlayerTeleportEvent e) {
         if (g.inRound(e.getPlayer()) && e.getCause() != PlayerTeleportEvent.TeleportCause.PLUGIN) e.setCancelled(true);
@@ -97,7 +102,7 @@ final class GameListener implements Listener {
                 g.plugin.getServer().getScheduler().runTask(g.plugin, () -> {
                     if (!p.isOnline()) return;
                     try { g.menus.click(p, menu, slot); }
-                    catch (IllegalArgumentException ex) { Game.tell(p, ex.getMessage()); }
+                    catch (IllegalArgumentException | IllegalStateException ex) { Game.tell(p, ex.getMessage()); }
                 });
             }
         } else if (g.managed(p)) e.setCancelled(true);
@@ -114,6 +119,11 @@ final class GameListener implements Listener {
     @EventHandler public void breakBlock(BlockBreakEvent e) { if (g.managed(e.getPlayer())) e.setCancelled(true); }
     @EventHandler public void placeBlock(BlockPlaceEvent e) { if (g.managed(e.getPlayer())) e.setCancelled(true); }
     @EventHandler public void entityInteract(PlayerInteractEntityEvent e) {
+        if (g.lobbyDisplay.tagged(e.getRightClicked())) {
+            e.setCancelled(true);
+            if (e.getHand() == EquipmentSlot.HAND) g.lobbyDisplay.interact(e.getPlayer(), e.getRightClicked());
+            return;
+        }
         if (g.managed(e.getPlayer()) || g.abilities.utility(e.getRightClicked())) e.setCancelled(true);
     }
     @EventHandler public void armorStand(PlayerArmorStandManipulateEvent e) {
@@ -139,6 +149,7 @@ final class GameListener implements Listener {
     }
     @EventHandler public void chunkLoad(ChunkLoadEvent e) {
         // Utilities are not persistent. Clean up remnants from an older interrupted process, if any.
-        for (Entity entity : e.getChunk().getEntities()) if (g.abilities.utility(entity) && !g.abilities.knownUtility(entity)) entity.remove();
+        for (Entity entity : e.getChunk().getEntities()) if ((g.abilities.utility(entity) && !g.abilities.knownUtility(entity))
+                || (g.lobbyDisplay.tagged(entity) && !g.lobbyDisplay.known(entity))) entity.remove();
     }
 }

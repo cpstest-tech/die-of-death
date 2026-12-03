@@ -14,6 +14,10 @@ public final class Cooldowns {
         readyAt.computeIfAbsent(id, ignored -> new HashMap<>()).put(ability, tick + duration);
         return true;
     }
+    public void clear(UUID id, String ability) {
+        var abilities = readyAt.get(id);
+        if (abilities != null) abilities.remove(ability);
+    }
     public void clear(UUID id) { readyAt.remove(id); }
     public void clear() { readyAt.clear(); }
 }

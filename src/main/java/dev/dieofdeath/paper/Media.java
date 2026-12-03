@@ -81,9 +81,11 @@ final class Media {
         Player p = event.getPlayer();
         if (event.getStatus() == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) {
             loaded.add(p.getUniqueId()); nextMusic.remove(p.getUniqueId());
+            if (g.alive(p) && g.killer(p)) dress(p);
             if (g.managed(p)) Game.tell(p, "Die of Death resource pack loaded.");
         } else if (Set.of("DECLINED", "FAILED_DOWNLOAD", "INVALID_URL", "FAILED_RELOAD", "DISCARDED").contains(event.getStatus().name())) {
             loaded.remove(p.getUniqueId()); stopMusic(p);
+            if (g.alive(p) && g.killer(p)) dress(p);
             if (g.managed(p)) Game.tell(p, "Using vanilla graphics and sounds. /dod pack retries the resource pack.");
         }
     }
@@ -108,16 +110,28 @@ final class Media {
         if (!g.plugin.getConfig().getBoolean("resource-pack.killer-outfits", true) || !g.killer(p)) return;
         Killer killer = g.data(p).killer;
         ItemStack head = model(new ItemStack(Material.CARVED_PUMPKIN), "head/" + killer.name().toLowerCase(Locale.ROOT));
-        var meta = head.getItemMeta(); meta.displayName(Component.text(killer.label + " Mask"));
+        String reference = switch (killer) {
+            case PURSUER -> "MeQuot"; case BADWARE -> "Cookieware"; case ARTFUL -> "Devesto";
+            case KILLDROID -> "JetDroid"; case HARKEN -> "Mr. Screwy";
+        };
+        var meta = head.getItemMeta(); meta.displayName(Component.text(killer.label + " • " + reference));
+        meta.lore(List.of(Component.text("Riferimento visivo: " + reference)));
         var equippable = meta.getEquippable(); equippable.setSlot(EquipmentSlot.HEAD); equippable.setCameraOverlay(null);
         meta.setEquippable(equippable); head.setItemMeta(meta); p.getInventory().setHelmet(head);
         Color color = switch (killer) {
-            case PURSUER -> Color.fromRGB(0x51392e); case BADWARE -> Color.fromRGB(0x183a26);
-            case ARTFUL -> Color.fromRGB(0x312337); case KILLDROID -> Color.fromRGB(0x4e5464); case HARKEN -> Color.fromRGB(0xa17b28);
+            case PURSUER -> Color.fromRGB(0x4c2b64); case BADWARE -> Color.fromRGB(0x94582f);
+            case ARTFUL -> Color.fromRGB(0x6a3915); case KILLDROID -> Color.fromRGB(0x395378); case HARKEN -> Color.fromRGB(0x707c87);
         };
         for (Material material : List.of(Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS)) {
             ItemStack armor = new ItemStack(material); var armorMeta = (LeatherArmorMeta)armor.getItemMeta();
-            armorMeta.setColor(color); armorMeta.setUnbreakable(true); armor.setItemMeta(armorMeta);
+            armorMeta.displayName(Component.text(reference + " • " + material.name().split("_")[1]));
+            armorMeta.setColor(color); armorMeta.setUnbreakable(true);
+            if (loaded(p)) {
+                var equipment = armorMeta.getEquippable();
+                equipment.setModel(new NamespacedKey("dieofdeath", killer.name().toLowerCase(Locale.ROOT)));
+                armorMeta.setEquippable(equipment);
+            }
+            armor.setItemMeta(armorMeta);
             switch (material) {
                 case LEATHER_CHESTPLATE -> p.getInventory().setChestplate(armor);
                 case LEATHER_LEGGINGS -> p.getInventory().setLeggings(armor);
@@ -135,29 +149,35 @@ final class Media {
             String wanted = desiredTrack(p);
             if (!wanted.equals(tracks.get(id))) { stopMusic(p); tracks.put(id, wanted); }
             if (nextMusic.getOrDefault(id, 0L) <= g.tick) {
-                p.playSound(p, "dieofdeath:music." + wanted, SoundCategory.MUSIC,
+                p.playSound(p, wanted, SoundCategory.MUSIC,
                         (float)Math.max(0, Math.min(1, g.plugin.getConfig().getDouble("resource-pack.music-volume", .35))), 1);
-                nextMusic.put(id, g.tick + 240);
+                int seconds = wanted.equals(lmsMusic()) && g.engine.view().lastMan()
+                        ? g.plugin.getConfig().getInt("resource-pack.lms-music." + g.lastStand.variant.id + ".seconds", 12) : 12;
+                nextMusic.put(id, g.tick + 20L * Math.max(1, seconds));
             }
         }
     }
     private String desiredTrack(Player p) {
         var view = g.engine.view();
-        if (view.state() == RoundEngine.State.DRAFT) return "draft";
-        if (view.state() != RoundEngine.State.ACTIVE) return "lobby";
-        if (view.lastMan()) return "last_man";
-        if (!g.alive(p)) return "ambient";
+        if (view.state() == RoundEngine.State.DRAFT) return "dieofdeath:music.draft";
+        if (view.state() != RoundEngine.State.ACTIVE) return "dieofdeath:music.lobby";
+        if (view.lastMan()) return lmsMusic();
+        if (!g.alive(p)) return "dieofdeath:music.ambient";
         for (Player target : g.enemies(p)) {
             Player killer = g.killer(p) ? p : target;
             if (target.getWorld().equals(p.getWorld()) && p.getLocation().distanceSquared(target.getLocation()) < 324
                     && g.data(killer).stalkUntil <= g.tick && g.data(target).cloakUntil <= g.tick)
-                return g.data(killer).killer.name().toLowerCase(Locale.ROOT);
+                return "dieofdeath:music." + g.data(killer).killer.name().toLowerCase(Locale.ROOT);
         }
-        return "ambient";
+        return "dieofdeath:music.ambient";
+    }
+    private String lmsMusic() {
+        String key = g.plugin.getConfig().getString("resource-pack.lms-music." + g.lastStand.variant.id + ".sound", "");
+        return key != null && key.matches("[a-z0-9._-]+:[a-z0-9/._-]+") ? key : "dieofdeath:music.last_man";
     }
     private void stopMusic(Player p) {
         String previous = tracks.remove(p.getUniqueId()); nextMusic.remove(p.getUniqueId());
-        if (previous != null) p.stopSound("dieofdeath:music." + previous, SoundCategory.MUSIC);
+        if (previous != null) p.stopSound(previous, SoundCategory.MUSIC);
     }
     void leave(Player p) { stopMusic(p); }
     void disconnect(Player p) { stopMusic(p); offered.remove(p.getUniqueId()); loaded.remove(p.getUniqueId()); }

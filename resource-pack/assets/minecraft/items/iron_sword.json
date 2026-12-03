@@ -10,6 +10,13 @@
           "type": "minecraft:model",
           "model": "dieofdeath:item/ability/swing"
         }
+      },
+      {
+        "when": "dieofdeath:ability/stab",
+        "model": {
+          "type": "minecraft:model",
+          "model": "dieofdeath:item/ability/stab"
+        }
       }
     ],
     "fallback": {

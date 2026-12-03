@@ -2,7 +2,7 @@ import java.security.MessageDigest
 
 plugins { java }
 group = "dev.dieofdeath"
-version = "1.1.0"
+version = "1.1.1"
 
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(21)) }
 repositories {

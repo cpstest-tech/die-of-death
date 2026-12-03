@@ -10,13 +10,19 @@ import java.util.*;
 
 public class DieOfDeathPlugin extends JavaPlugin implements CommandExecutor, TabCompleter {
     private Game game;
+    @Override public void reloadConfig() {
+        try { ArenaLocations.migrate(getDataFolder().toPath().resolve("config.yml")); }
+        catch (java.io.IOException e) { throw new IllegalStateException("Cannot migrate arena locations; original config is preserved", e); }
+        super.reloadConfig();
+    }
     @Override public void onEnable() {
         saveDefaultConfig();
         try {
             validate(); game = new Game(this);
+            if (!ArenaLocations.missingWorlds(getConfig()).isEmpty()) getLogger().warning(game.arenaProblem());
             getServer().getPluginManager().registerEvents(new GameListener(game), this);
             var command = Objects.requireNonNull(getCommand("dod")); command.setExecutor(this); command.setTabCompleter(this);
-            for (var world : Bukkit.getWorlds()) for (var entity : world.getEntities()) if (game.abilities.utility(entity)) entity.remove();
+            for (var world : Bukkit.getWorlds()) for (var entity : world.getEntities()) if (game.abilities.utility(entity) || game.lobbyDisplay.tagged(entity)) entity.remove();
             for (Player p : Bukkit.getOnlinePlayers()) game.recover(p);
             // External plugins may register special modes during their onEnable before this task executes.
             getServer().getScheduler().runTask(this, () -> {
@@ -50,12 +56,13 @@ public class DieOfDeathPlugin extends JavaPlugin implements CommandExecutor, Tab
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         String sub = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
         try {
-            if (Set.of("start", "stop", "setlobby", "setkiller", "addspawn", "clearspawns", "mode", "evilness").contains(sub)) {
+            if (Set.of("adminpanel", "start", "stop", "finish", "setlobby", "setkiller", "addspawn", "clearspawns", "mode", "evilness", "world").contains(sub)) {
                 if (!sender.hasPermission("dod.admin")) throw new IllegalArgumentException("You need dod.admin.");
                 admin(sender, sub, args); return true;
             }
             if (!sender.hasPermission("dod.play")) throw new IllegalArgumentException("You need dod.play.");
             switch (sub) {
+                case "menu" -> game.menus.general(player(sender));
                 case "join" -> game.join(player(sender));
                 case "leave" -> game.leave(player(sender));
                 case "pack" -> game.media.offer(player(sender), true);
@@ -72,14 +79,15 @@ public class DieOfDeathPlugin extends JavaPlugin implements CommandExecutor, Tab
                 case "status" -> {
                     var v = game.engine.view(); sender.sendMessage("Die of Death: " + v.state() + " | " + v.remaining() + "s | mode " + v.mode() + " | queued " + game.engine.queued().size());
                     if (sender instanceof Player p) sender.sendMessage(String.format(Locale.ROOT, "Your Evilness: %.2f", game.evilness.get(p.getUniqueId())));
+                    if (sender.hasPermission("dod.admin")) sender.sendMessage(game.arenaProblem());
                 }
                 case "abilities" -> {
                     sender.sendMessage("Civilians: right click each ability item. Killers: left click primary, right click selected special, shift+right click or F to cycle.");
                     sender.sendMessage("Stamina is shown in the XP bar. /dod killer selects your preferred killer before a round.");
                 }
                 default -> {
-                    sender.sendMessage("/dod join | leave | killer [name] | choose [1-3] | status | abilities | pack");
-                    if (sender.hasPermission("dod.admin")) sender.sendMessage("Admin: setlobby | setkiller | addspawn | clearspawns | start | stop | mode <id> | evilness <online-player> <amount>");
+                    sender.sendMessage("/dod menu | join | leave | killer [name] | choose [1-3] | status | abilities | pack");
+                    if (sender.hasPermission("dod.admin")) sender.sendMessage("Admin: adminpanel | finish | setlobby | setkiller | addspawn | clearspawns | world [nome] | start | stop | mode <id> | evilness <online-player> <amount>");
                 }
             }
         } catch (IllegalArgumentException | IllegalStateException e) {
@@ -89,10 +97,25 @@ public class DieOfDeathPlugin extends JavaPlugin implements CommandExecutor, Tab
     }
     private void admin(CommandSender sender, String sub, String[] args) {
         switch (sub) {
+            case "adminpanel" -> game.menus.admin(player(sender));
+            case "finish" -> {
+                if (!game.engine.finishEarly()) throw new IllegalArgumentException("No active round.");
+                game.handleEvents();
+            }
+            case "world" -> {
+                if (args.length == 1) { sender.sendMessage(game.arenaProblem()); return; }
+                if (args.length != 2) throw new IllegalArgumentException("/dod world <nome-mondo-caricato>");
+                if (game.engine.view().state() != RoundEngine.State.WAITING || !game.engine.queued().isEmpty())
+                    throw new IllegalArgumentException("Ferma i round e svuota la coda prima di cambiare mondo.");
+                ArenaLocations.changeWorld(getConfig(), args[1]); saveConfig();
+                sender.sendMessage("Mondo arena: " + args[1] + ". " + game.arenaProblem());
+            }
             case "start" -> {
-                if (!game.arenaReady()) throw new IllegalArgumentException("Set safe lobby, killer and civilian spawns first.");
-                if (!game.engine.forceStart()) throw new IllegalArgumentException("Need the minimum number of queued players, and no active round.");
-                game.running = true; game.handleEvents(); sender.sendMessage("Round draft started.");
+                if (!game.arenaReady()) throw new IllegalArgumentException(game.arenaProblem());
+                boolean skipped = game.engine.skipDraft();
+                if (!skipped && !game.engine.forceStart())
+                    throw new IllegalArgumentException("Need the minimum number of queued players, and no active round.");
+                game.running = true; game.handleEvents(); sender.sendMessage(skipped ? "Round started." : "Round draft started.");
             }
             case "stop" -> { game.running = false; game.engine.stop(); game.handleEvents(); sender.sendMessage("Rounds stopped. /dod start resumes."); }
             case "mode" -> {
@@ -111,9 +134,9 @@ public class DieOfDeathPlugin extends JavaPlugin implements CommandExecutor, Tab
                     Player p = player(sender); Location at = p.getLocation();
                     if (!Game.safe(at) || !at.clone().subtract(0, .1, 0).getBlock().getType().isSolid()) throw new IllegalArgumentException("Stand on solid ground with two clear blocks of headroom.");
                     switch (sub) {
-                        case "setlobby" -> getConfig().set("arena.lobby", at);
-                        case "setkiller" -> getConfig().set("arena.killer", at);
-                        case "addspawn" -> { var list = new ArrayList<>(game.civilianSpawns()); list.add(at); getConfig().set("arena.civilians", list); }
+                        case "setlobby" -> getConfig().set("arena.lobby", ArenaLocations.write(at));
+                        case "setkiller" -> getConfig().set("arena.killer", ArenaLocations.write(at));
+                        case "addspawn" -> { var list = new ArrayList<Object>(getConfig().getList("arena.civilians", List.of())); list.add(ArenaLocations.write(at)); getConfig().set("arena.civilians", list); }
                         default -> throw new IllegalArgumentException("Unknown admin command.");
                     }
                 }
@@ -127,13 +150,14 @@ public class DieOfDeathPlugin extends JavaPlugin implements CommandExecutor, Tab
     @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> result = List.of();
         if (args.length == 1) {
-            var list = new ArrayList<>(List.of("join", "leave", "killer", "choose", "status", "abilities", "pack", "help"));
-            if (sender.hasPermission("dod.admin")) list.addAll(List.of("start", "stop", "setlobby", "setkiller", "addspawn", "clearspawns", "mode", "evilness"));
+            var list = new ArrayList<>(List.of("menu", "join", "leave", "killer", "choose", "status", "abilities", "pack", "help"));
+            if (sender.hasPermission("dod.admin")) list.addAll(List.of("adminpanel", "start", "stop", "finish", "setlobby", "setkiller", "addspawn", "clearspawns", "mode", "evilness", "world"));
             result = list;
         } else if (args.length == 2 && args[0].equalsIgnoreCase("killer")) result = Arrays.stream(Killer.values()).map(k -> k.name().toLowerCase(Locale.ROOT)).toList();
         else if (args.length == 2 && args[0].equalsIgnoreCase("choose")) result = List.of("1", "2", "3");
         else if (args.length == 2 && args[0].equalsIgnoreCase("mode") && sender.hasPermission("dod.admin")) result = new ArrayList<>(game.engine.modeIds());
         else if (args.length == 2 && args[0].equalsIgnoreCase("evilness") && sender.hasPermission("dod.admin")) result = Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
+        else if (args.length == 2 && args[0].equalsIgnoreCase("world") && sender.hasPermission("dod.admin")) result = Bukkit.getWorlds().stream().map(World::getName).toList();
         String prefix = args[args.length - 1].toLowerCase(Locale.ROOT);
         return result.stream().filter(s -> s.toLowerCase(Locale.ROOT).startsWith(prefix)).toList();
     }

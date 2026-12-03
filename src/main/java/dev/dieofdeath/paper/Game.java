@@ -28,6 +28,8 @@ final class Game {
     final Abilities abilities;
     final Media media;
     final Menus menus;
+    final LastStand lastStand;
+    final Lobby lobbyDisplay;
     private final BossBar bar;
     private boolean handling;
     boolean running;
@@ -39,13 +41,13 @@ final class Game {
         store.load(evilness);
         FileConfiguration c = plugin.getConfig();
         var settings = new RoundEngine.Settings(c.getInt("round.minimum-players"), c.getInt("round.maximum-players"),
-                c.getInt("round.intermission-seconds"), c.getInt("round.draft-seconds"), c.getInt("round.duration-seconds"),
+                Math.max(30, c.getInt("round.intermission-seconds")), c.getInt("round.draft-seconds"), c.getInt("round.duration-seconds"),
                 c.getInt("round.ending-seconds"), c.getInt("round.kill-bonus-seconds"), c.getInt("round.last-man-standing-seconds"));
         engine = new RoundEngine(settings, evilness, random);
         running = c.getBoolean("round.auto-start");
         engine.enabled(false); // Arena setup must be validated before the first countdown.
         itemKey = new NamespacedKey(plugin, "ability"); ownerKey = new NamespacedKey(plugin, "owner");
-        media = new Media(this); abilities = new Abilities(this); menus = new Menus(this);
+        media = new Media(this); abilities = new Abilities(this); menus = new Menus(this); lastStand = new LastStand(this); lobbyDisplay = new Lobby(this);
         bar = Bukkit.createBossBar("Die of Death", BarColor.RED, BarStyle.SOLID);
     }
     void startScheduler() {
@@ -68,8 +70,10 @@ final class Game {
                 for (Player p : alive(RoundEngine.Role.CIVILIAN)) award(p, "survival-per-minute");
             }
             updateBar();
+            lobbyDisplay.update();
         }
         abilities.tick();
+        lastStand.tick();
         media.tick();
         if (tick % 5 == 0) hud();
         if (tick % 200 == 0) save();
@@ -93,7 +97,7 @@ final class Game {
     List<Player> enemies(Player p) { return alive(killer(p) ? RoundEngine.Role.CIVILIAN : RoundEngine.Role.KILLER); }
     boolean join(Player p) {
         if (managed(p)) { tell(p, "You are already queued."); return false; }
-        if (!arenaReady()) { tell(p, "Arena is not configured. An admin must set the lobby, killer spawn and civilian spawns."); return false; }
+        if (!arenaReady()) { tell(p, arenaProblem()); return false; }
         if (p.isDead() || p.isInsideVehicle()) { tell(p, "Respawn and leave your vehicle first."); return false; }
         try { recovery.capture(p); }
         catch (IOException e) { tell(p, "Could not save your original state; entry cancelled."); plugin.getLogger().log(Level.SEVERE, "State save failed", e); return false; }
@@ -106,6 +110,7 @@ final class Game {
     void leave(Player p) {
         if (!managed(p)) return;
         engine.leave(p.getUniqueId()); handleEvents();
+        lastStand.remove(p.getUniqueId());
         abilities.clearPlayer(p); players.remove(p.getUniqueId()); bar.removePlayer(p);
         media.leave(p);
         restore(p, true); tell(p, "You left Die of Death.");
@@ -130,6 +135,7 @@ final class Game {
                     case RoundEngine.Drafted ignored -> prepareDraft();
                     case RoundEngine.Started ignored -> activate();
                     case RoundEngine.Eliminated e -> {
+                        lastStand.remove(e.id());
                         Player p = Bukkit.getPlayer(e.id());
                         if (p != null && !p.isDead()) {
                             media.cue(p, "event.eliminated", Sound.ENTITY_WITHER_HURT);
@@ -139,7 +145,8 @@ final class Game {
                         announce((p == null ? "A player" : p.getName()) + " was eliminated.");
                     }
                     case RoundEngine.LastMan e -> {
-                        announce("LAST MAN STANDING — " + engine.view().remaining() + " seconds!");
+                        lastStand.start(e.civilian());
+                        announce(lastStand.variant.title + " — " + engine.view().remaining() + " seconds!");
                         abilities.lastMan();
                         media.broadcast("event.last_man", Sound.ENTITY_ENDER_DRAGON_GROWL);
                     }
@@ -198,8 +205,9 @@ final class Game {
             p.getInventory().clear();
             if (killer(p)) {
                 p.getInventory().setItem(0, killerItem(p));
-                tell(p, "LEFT CLICK: " + s.killer.primary().label + " | RIGHT CLICK: special | SHIFT+RIGHT CLICK or F: cycle special");
+                tell(p, "LEFT CLICK: " + s.primary(tick).label + " | RIGHT CLICK: special | SHIFT+RIGHT CLICK or F: cycle special");
             } else for (int i = 0; i < s.loadout.size(); i++) p.getInventory().setItem(i, abilityItem(p, s.loadout.get(i)));
+            equipGrants(p);
             p.getInventory().setHeldItemSlot(0);
             media.dress(p);
         }
@@ -211,13 +219,24 @@ final class Game {
     }
     private void finish(RoundEngine.Result result) {
         if (result.winner() != RoundEngine.Winner.ABORTED) {
-            for (UUID id : result.survivors()) if (result.roles().get(id) == RoundEngine.Role.CIVILIAN)
-                evilness.add(id, plugin.getConfig().getDouble("evilness.round-survived"));
+            if (result.winner() == RoundEngine.Winner.CIVILIANS) {
+                for (UUID id : result.survivors()) if (result.roles().get(id) == RoundEngine.Role.CIVILIAN)
+                    evilness.add(id, plugin.getConfig().getDouble("evilness.round-survived"));
+            }
+            if (!result.reason().equals("Round timer ended by an administrator")) {
+                boolean killerWon = result.winner() == RoundEngine.Winner.KILLERS;
+                for (UUID id : result.survivors()) {
+                    Player player = Bukkit.getPlayer(id);
+                    if (player != null && (result.roles().get(id) == RoundEngine.Role.KILLER) == killerWon)
+                        store.win(id, player.getName(), killerWon);
+                }
+            }
         }
         announce(switch (result.winner()) {
             case KILLERS -> "Killers win! "; case CIVILIANS -> "Civilians win! "; case ABORTED -> "Round cancelled. ";
         } + result.reason());
         media.broadcast("event.round_end", Sound.UI_TOAST_CHALLENGE_COMPLETE);
+        lastStand.clear();
         abilities.clear();
         for (UUID id : result.roles().keySet()) {
             Player p = Bukkit.getPlayer(id);
@@ -228,8 +247,9 @@ final class Game {
         players.clear(); save();
     }
     void shutdown() {
-        engine.stop(); handleEvents(); abilities.clear();
+        engine.stop(); handleEvents(); lastStand.clear(); abilities.clear();
         for (UUID id : engine.queued()) { Player p = Bukkit.getPlayer(id); if (p != null) restore(p, true); }
+        lobbyDisplay.clear();
         media.shutdown(); bar.removeAll(); save();
     }
     void save() {
@@ -239,15 +259,30 @@ final class Game {
     void award(Player p, String reason) { evilness.add(p.getUniqueId(), plugin.getConfig().getDouble("evilness." + reason, 0)); }
     void announce(String message) { for (UUID id : engine.queued()) { Player p = Bukkit.getPlayer(id); if (p != null) tell(p, message); } }
     static void tell(Player p, String message) { p.sendMessage(Component.text("[Die of Death] ", NamedTextColor.RED).append(Component.text(message, NamedTextColor.GRAY))); }
+    void grant(Player p, Ability ability) {
+        var state = data(p);
+        if (state == null || !inRound(p) || (engine.view().state() == RoundEngine.State.ACTIVE && !alive(p)))
+            throw new IllegalArgumentException("Il giocatore deve partecipare al round.");
+        if (state.granted.contains(ability)) return;
+        if (state.granted.size() >= 33) throw new IllegalArgumentException("Inventario abilità pieno.");
+        state.granted.add(ability);
+        if (alive(p)) equipGrants(p);
+        tell(p, "Abilità extra: " + ability.label);
+    }
+    private void equipGrants(Player p) {
+        var granted = data(p).granted;
+        for (int i = 0; i < granted.size(); i++) p.getInventory().setItem(i + 3, abilityItem(p, granted.get(i)));
+    }
     ItemStack abilityItem(Player p, Ability a) {
         return item(p, a.item, a.label, a.id(), List.of(a.description, "Right click • " + a.cooldown + "s base cooldown"));
     }
     ItemStack killerItem(Player p) {
-        var s = data(p); Ability selected = s.killer.specials.get(s.selected);
-        return Media.model(item(p, s.killer.item, s.killer.label + " • " + selected.label, "killer", List.of(
-                "Left click: " + s.killer.primary().label, "Right click: " + selected.label,
-                "Shift + right click / F: next special", selected.description)),
-                "killer/" + s.killer.name().toLowerCase(Locale.ROOT) + "_" + selected.id());
+        var s = data(p); Ability selected = s.special(tick);
+        var lore = new ArrayList<>(List.of("Left click: " + s.primary(tick).label, "Right click: " + selected.label,
+                "Shift + right click / F: next special", selected.description));
+        if (s.killer == Killer.HARKEN) lore.add("Shift + F: Enrage (35 Noise)");
+        return Media.model(item(p, s.killer.item, s.killer.label + " • " + selected.label, "killer", lore),
+                "killer/" + s.killer.name().toLowerCase(Locale.ROOT) + "_" + s.killer.specials.get(s.selected).id());
     }
     private ItemStack item(Player p, Material material, String label, String id, List<String> lore) {
         ItemStack item = new ItemStack(material); var meta = item.getItemMeta();
@@ -267,22 +302,35 @@ final class Game {
     }
     boolean arenaReady() {
         var lobby = lobby(); var killer = killerSpawn(); var civilians = civilianSpawns();
-        return safe(lobby) && safe(killer) && !civilians.isEmpty() && civilians.stream().allMatch(l -> safe(l) && l.getWorld().equals(killer.getWorld()));
+        return safe(lobby) && safe(killer) && !civilians.isEmpty()
+                && civilians.size() == plugin.getConfig().getList("arena.civilians", List.of()).size()
+                && civilians.stream().allMatch(l -> safe(l) && l.getWorld().equals(killer.getWorld()));
     }
     static boolean safe(Location l) {
         return l != null && l.getWorld() != null && l.getY() >= l.getWorld().getMinHeight() && l.getY() < l.getWorld().getMaxHeight() - 1
                 && l.getBlock().isPassable() && l.clone().add(0, 1, 0).getBlock().isPassable();
     }
-    Location lobby() { return plugin.getConfig().getLocation("arena.lobby"); }
-    Location killerSpawn() { return plugin.getConfig().getLocation("arena.killer"); }
+    String arenaProblem() {
+        var missing = ArenaLocations.missingWorlds(plugin.getConfig());
+        String loaded = String.join(", ", Bukkit.getWorlds().stream().map(World::getName).toList());
+        if (!missing.isEmpty()) return "Mondo arena non caricato: " + String.join(", ", missing)
+                + ". Mondi caricati: " + loaded + ". Se la mappa e' in uno di questi, usa /dod world <nome>.";
+        return (arenaReady() ? "Arena pronta. " : "Configura spawn sicuri con setlobby, setkiller e addspawn. ") + "Mondi caricati: " + loaded;
+    }
+    Location lobby() { return ArenaLocations.read(plugin.getConfig().get("arena.lobby")); }
+    Location killerSpawn() { return ArenaLocations.read(plugin.getConfig().get("arena.killer")); }
     List<Location> civilianSpawns() {
-        return plugin.getConfig().getList("arena.civilians", List.of()).stream().filter(Location.class::isInstance)
-                .map(Location.class::cast).toList();
+        return plugin.getConfig().getList("arena.civilians", List.of()).stream().map(ArenaLocations::read)
+                .filter(Objects::nonNull).toList();
     }
     private void updateBar() {
         var v = engine.view();
-        bar.setTitle("Die of Death • " + v.state() + " • " + v.remaining() + "s • Civilians: " + v.count(RoundEngine.Role.CIVILIAN));
-        bar.setColor(v.lastMan() ? BarColor.YELLOW : BarColor.RED);
+        boolean activeLms = v.state() == RoundEngine.State.ACTIVE && v.lastMan();
+        String phase = v.state().name();
+        if (engine.preparingLastMan()) phase = "Preparazione LMS";
+        if (activeLms) phase = lastStand.variant.title;
+        bar.setTitle("Die of Death • " + phase + " • " + v.remaining() + "s • Civilians: " + v.count(RoundEngine.Role.CIVILIAN));
+        bar.setColor(activeLms ? BarColor.YELLOW : BarColor.RED);
         int duration = Math.max(1, plugin.getConfig().getInt("round.duration-seconds"));
         bar.setProgress(Math.max(0, Math.min(1, (double)v.remaining() / duration)));
     }
@@ -293,9 +341,11 @@ final class Game {
             p.setExp((float)Math.max(0, Math.min(1, s.stamina / Math.max(1, s.maxStamina))));
             String label = "Stamina " + (int)s.stamina + "/" + (int)s.maxStamina;
             if (killer(p)) {
-                Ability a = s.killer.specials.get(s.selected);
+                Ability a = s.special(tick);
                 label += " | " + a.label + ": " + abilities.cooldownLabel(p, a);
-                if (s.killer == Killer.HARKEN) label += " | Noise " + (int)s.noise + (s.enragedUntil > tick ? " ENRAGED" : "");
+                if (s.killer == Killer.HARKEN) label += s.enragedUntil > tick
+                        ? " | ENRAGED " + (s.enragedUntil - tick + 19) / 20 + "s"
+                        : " | Noise " + (int) s.noise + (s.noise >= 35 ? " (Shift + F)" : "");
             } else for (Ability a : s.loadout) label += " | " + a.label + ": " + abilities.cooldownLabel(p, a);
             if (s.stunUntil > tick) label = "STUNNED | " + label;
             else if (s.lockUntil > tick) label = "EXHAUSTED | " + label;

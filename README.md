@@ -4,19 +4,23 @@
 
 Plugin per **Paper 1.21.11 e Java 21**, senza mod da installare sui client. Una singola arena, almeno due giocatori. Porta in Minecraft il ciclo di gioco di Die of Death con **11 abilità classiche dei civili e i 5 killer classici**: Pursuer, Badware, Artful, Killdroid e Harken.
 
-È una reinterpretazione delle meccaniche per Minecraft: distanze, danni, animazioni, stamina, trappole e bilanciamento sono adattati. Include un resource pack con grafica e audio originali e il [mondo The Block HQ](maps/README.md), ispirati al gioco. Il negozio e tutte le aggiunte delle versioni più recenti di Roblox restano fuori da questa versione. Include un'API per aggiungere game mode.
+È una reinterpretazione delle meccaniche per Minecraft: distanze, danni, animazioni, stamina, trappole e bilanciamento sono adattati. Include un resource pack con grafica e audio originali e il [mondo The Block HQ](maps/README.md), ispirati al gioco. Il negozio di Roblox resta fuori da questa versione. Include un'API per aggiungere game mode.
 
 ![Anteprima degli oggetti del resource pack](art/preview.png)
 
 ## Installazione rapida
 
-1. Copia `build/libs/DieOfDeath-1.1.0.jar` nella cartella `plugins/` del server Paper **1.21.11**.
+1. Copia `build/libs/DieOfDeath-1.1.1.jar` nella cartella `plugins/` del server Paper **1.21.11**.
 2. Avvia il server. Da operatore, posizionati nella lobby e usa `/dod setlobby`.
 3. Posizionati nello spawn del killer e usa `/dod setkiller`.
 4. Posizionati negli spawn dei civili e usa `/dod addspawn` per ciascuno. Killer e civili devono essere nello stesso mondo. Gli spawn richiedono pavimento solido e spazio libero sopra.
-5. Almeno due giocatori usano `/dod join`. Il conto alla rovescia parte automaticamente. `/dod start` anticipa l'intervallo, mantenendo il requisito minimo di giocatori.
+5. Almeno due giocatori usano `/dod join`. L’intervallo automatico dura almeno 30 secondi. `/dod start` lo anticipa. Durante il draft, lo stesso comando fa partire il round usando le carte già scelte o la carta predefinita.
 
 La lobby può essere in un altro mondo. Il plugin non costruisce un'arena: prepara una mappa con nascondigli, passaggi e ostacoli. Per nove giocatori, configura diversi spawn civili distanziati dallo spawn del killer. Usa preferibilmente un server dedicato alla modalità.
+
+Nella lobby gli NPC aprono il menu e la selezione del killer. Il tabellone alterna le classifiche delle vittorie da civile e da killer, salvate in `players.yml`. Il pannello `/dod adminpanel` può assegnare il killer del prossimo draft e aggiungere abilità ai partecipanti del round in corso.
+
+I round che partono con un solo civile danno 15 secondi di movimento e preparazione prima della LMS. La LMS rivela i civili per 10 secondi, con pause di 5 secondi, e il killer per i primi 10 secondi. L’invisibilità sospende il reveal per chi la usa. Showtime richiede Banana Peel contro Artful, Vigilante Shootdown richiede Revolver contro Killdroid e Careless richiede Caretaker contro un solo killer. Le prime due varianti hanno precedenza su Careless.
 
 ## Resource pack e suoni
 
@@ -26,9 +30,11 @@ Scarica **plugin e pack abbinati** dalla [release v1.1.0](https://github.com/cps
 - **Installazione manuale:** copia lo ZIP, senza estrarlo, in `.minecraft/resourcepacks/` e attivalo dalle opzioni risorse. Se disattivi il download automatico e tutti usano il pack manualmente, imposta `resource-pack.assume-installed: true` per attivare l'audio personalizzato.
 - **Compatibilità vanilla:** gli oggetti usano stringhe CustomModelData con fallback alle definizioni vanilla originali. Senza pack restano gli oggetti Minecraft e i suoni vanilla; rifiutare il download non impedisce di giocare con la configurazione predefinita. Il pack viene aggiunto agli eventuali pack del server già presenti.
 
-Contenuto: **39 texture PNG, 64 varianti di oggetti e 53 eventi audio**. Le icone coprono le 11 abilità civili e i cinque killer; le varianti includono le speciali selezionate, le carte del draft, le cinque maschere e otto utilità. Armi, maschere, computer, muri, pad, music box, killbot e pupazzi hanno modelli dedicati. I modelli delle utilità usano ItemDisplay, con hitbox separate.
+Le icone coprono le 11 abilità civili e i cinque killer; le varianti includono le speciali selezionate, le carte del draft, le cinque maschere e otto utilità. Armi, maschere, computer, muri, pad, music box, killbot e pupazzi hanno modelli dedicati. I modelli delle utilità usano ItemDisplay, con hitbox separate.
 
-L'audio comprende **44 effetti e 9 musiche originali**: un tema per killer, lobby, draft, ambientazione e Last Man Standing. Il plugin cambia musica in base al round e alla vicinanza del killer, riproduce gli effetti per abilità, danni, cure, parate e avvisi, e interrompe la propria musica all'uscita. I sottotitoli sono inclusi. Sono ricreazioni originali, non le registrazioni o le canzoni del gioco Roblox.
+L'audio comprende effetti e **9 musiche originali**: un tema per killer, lobby, draft, ambientazione e Last Man Standing. Il plugin cambia musica in base al round e alla vicinanza del killer, riproduce gli effetti per abilità, danni, cure, parate e avvisi, e interrompe la propria musica all'uscita. I sottotitoli sono inclusi. Sono ricreazioni originali, non le registrazioni o le canzoni del gioco Roblox.
+
+Per associare brani specifici alle LMS, imposta gli ID dei suoni e le loro durate in `resource-pack.lms-music`. Il pack distribuito usa il tema LMS incluso nel progetto. [Showtime, di AximSC](https://www.youtube.com/watch?v=YTVdCfu250U) · [Careless (V2), di TheEpikGamers](https://www.youtube.com/watch?v=oRmQaqpOd9k) · [Vigilante Shootdown, di theonlywhitesofa](https://www.youtube.com/watch?v=khCNTNQba0U)
 
 La sezione `resource-pack` di `config.yml` controlla invio automatico, obbligatorietà, suoni, musica, volume e outfit dei killer. URL e SHA-1 vuoti selezionano il pack della release del plugin, il cui hash è incorporato in compilazione. Per un hosting diverso, imposta sia `url` HTTPS sia `sha1` dello ZIP. `required: true` attiva il comportamento di Minecraft che disconnette chi rifiuta il pack.
 
@@ -57,11 +63,11 @@ Il killer riceve **un solo oggetto**. Il suo nome mostra la speciale selezionata
 
 `WAITING → INTERMISSION → DRAFT → ACTIVE → ENDING → WAITING`
 
-- Intervallo di 20 secondi; scelta delle carte di 15 secondi; round di 180 secondi.
+- Intervallo di 30 secondi; scelta delle carte di 15 secondi; round di 180 secondi.
 - Chi ha più Evilness diventa killer. Le parità vengono risolte casualmente. L'Evilness del killer si azzera quando il round diventa attivo; una scelta carte annullata non la consuma.
 - Ogni civile riceve tre carte, ognuna con due abilità diverse. Se non sceglie, riceve la prima carta. Può usare anche `/dod choose 1`, `2` o `3`.
 - Sopravvivere, stordire il killer, bloccare un colpo, aiutare i compagni e distruggere computer assegnano Evilness. I valori sono in `config.yml`; gli accumuli sono frazionari.
-- L'eliminazione di un civile aggiunge 20 secondi al timer. Quando resta un solo civile, il timer passa una sola volta a 60 secondi. Anche un round a due giocatori entra subito in Last Man Standing.
+- L'eliminazione di un civile aggiunge 20 secondi al timer. Quando resta un solo civile, il timer passa una sola volta a 60 secondi. Un round a due giocatori entra in LMS dopo i 15 secondi di preparazione.
 - I civili vincono se il tempo finisce o tutti i killer vengono eliminati/disconnessi. I killer vincono se non rimangono civili. Un'uscita durante la scelta carte annulla il round.
 - I nuovi arrivi durante un round aspettano il successivo in lobby. Si gioca con un massimo di nove partecipanti per round; gli altri restano in coda.
 - I giocatori eliminati diventano spettatori e restano in coda. `/dod leave` ripristina lo stato originale e rimuove dalla coda.
@@ -96,9 +102,9 @@ Sinergie: **CarePad** (BonusPad + Caretaker) cura invece di accelerare; **Lovesh
 | Badware | Osservatore | Swing | Firewall Bypass: computer distruttibili; Bolt: carica potenziata dai computer; Rift: teletrasporto consumando un computer |
 | Artful | Verga di blaze | Swing | Implement: muri temporanei; Copywrite: music box; Repurpose: conserva e riutilizza muro, music box o impronta di un civile |
 | Killdroid | Carica di fuoco | Eject | Flight: volo direzionale con aiuto alla mira; Deploy: killbot a prossimità; Detonate: corsa ed esplosione con danno a sé stesso |
-| Harken | Frammento di eco | Swing | Repress: rosso/verde; Tangle: legame curativo che rende vulnerabili; Immolate: salute in cambio di Noise e velocità |
+| Harken | Frammento di eco | Stab / Swing | Repress o Pummel, Agitation o Light Piercer, Immolate |
 
-Harken accumula Noise anche da civili che corrono nelle vicinanze, danni e stordimenti; a 100 entra in Enraged per 30 secondi. Repress consuma 15 Noise. In Enraged non può usare Repress o Immolate. I killer dispongono di immunità temporanea dopo uno stordimento, per evitare catene permanenti.
+In stato Calm, Harken genera Noise con la zona di Repress, le onde di Agitation e i civili colpiti da Stab. Anche Punch, Revolver e Taunt generano Noise. Con almeno 35 Noise, **Shift + F** attiva Enrage e sostituisce le prime tre mosse con Swing, Pummel e Light Piercer. Un Pummel mancato lancia Tangle. Immolate consuma salute e funziona in stato Calm. Tempi, collisioni e danni sono adattati a Paper. [Trailer di Fashionably Late](https://www.youtube.com/watch?v=7yZOZxStDBo) · [Dimostrazione del kit](https://www.youtube.com/watch?v=bKX5-02kIbU)
 
 I muri di Artful sono barriere di movimento rappresentate da entità, non blocchi modificati nella mappa. I killer e i civili sotto Cloak possono attraversarli. Le utilità sono temporanee, distruttibili e rimosse a fine round o all'uscita del proprietario. Esplosioni e proiettili non distruggono blocchi. Le rivelazioni usano particelle visibili al destinatario, senza un contorno attraverso i muri; la visuale di Minecraft resta differente da Roblox.
 
@@ -117,7 +123,10 @@ I muri di Artful sono barriere di movimento rappresentate da entità, non blocch
 | `/dod setkiller` | `dod.admin` | Imposta lo spawn killer |
 | `/dod addspawn` | `dod.admin` | Aggiunge uno spawn civile |
 | `/dod clearspawns` | `dod.admin` | Svuota gli spawn civili |
-| `/dod start` | `dod.admin` | Avvia il draft e riabilita i round automatici |
+| `/dod menu` | `dod.play` | Apre il menu del giocatore |
+| `/dod adminpanel` | `dod.admin` | Apre i controlli del round, la selezione prioritaria del killer e l’assegnazione delle abilità |
+| `/dod start` | `dod.admin` | Anticipa l’intervallo o conclude il draft già aperto |
+| `/dod finish` | `dod.admin` | Termina il round come scadenza del timer, senza vittorie in classifica |
 | `/dod stop` | `dod.admin` | Annulla il round e ferma i round automatici fino a start |
 | `/dod mode <id>` | `dod.admin` | Sceglie una modalità registrata |
 | `/dod evilness <giocatore-online> <valore>` | `dod.admin` | Imposta l'Evilness |
@@ -138,7 +147,7 @@ Con un **JDK 21 completo** e accesso ai repository Maven:
 ./gradlew build
 ```
 
-I risultati sono `build/libs/DieOfDeath-1.1.0.jar` e `build/resource-pack/DieOfDeath-Pack-1.1.0.zip`. Le dipendenze Paper sono `compileOnly`: sono fornite dal server, non richiedono altri plugin. MockBukkit è usato esclusivamente dai test. La build richiede anche Python 3 per validare il pack, senza pacchetti Python aggiuntivi.
+I risultati sono `build/libs/DieOfDeath-1.1.1.jar` e `build/resource-pack/DieOfDeath-Pack-1.1.1.zip`. Le dipendenze Paper sono `compileOnly`: sono fornite dal server, non richiedono altri plugin. MockBukkit è usato esclusivamente dai test. La build richiede anche Python 3 per validare il pack, senza pacchetti Python aggiuntivi.
 
 ```bash
 ./gradlew coreTest smokeTest

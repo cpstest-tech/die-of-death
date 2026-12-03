@@ -28,9 +28,13 @@ public enum Ability {
     FLIGHT("Flight", Material.FIREWORK_ROCKET, 20, "Lift off, move forward, and descend; stun or collision ends flight."),
     DEPLOY("Deploy", Material.DISPENSER, 15, "Deploy a killbot; proximity triggers warning beeps and an explosion."),
     DETONATE("Detonate", Material.TNT, 35, "Charge up, rush forward, then explode with self damage."),
-    REPRESS("Repress", Material.ENDER_EYE, 60, "Spend Noise to curse civilians with red light / green light."),
-    TANGLE("Tangle", Material.TRIDENT, 25, "Throw a light tether; heals both sides but makes the victim vulnerable."),
-    IMMOLATE("Immolate", Material.BLAZE_ROD, 35, "Sacrifice health for Noise, speed, and a civilian reveal.");
+    REPRESS("Repress", Material.ENDER_EYE, 25, "Create a Noise zone that marks nearby civilians and restores health."),
+    TANGLE("Tangle", Material.TRIDENT, 25, "Throw a spear tether to pull a civilian."),
+    IMMOLATE("Immolate", Material.BLAZE_ROD, 35, "Sacrifice health for Noise, speed, and a civilian reveal."),
+    STAB("Stab", Material.IRON_SWORD, 1, "Stab and mark a civilian as Noisy."),
+    AGITATION("Agitation", Material.TRIDENT, 25, "Leave a trail of shockwaves that mark civilians as Noisy."),
+    PUMMEL("Pummel", Material.TRIDENT, 35, "Grab a civilian at close range. A missed grab throws Tangle."),
+    LIGHT_PIERCER("Light Piercer", Material.TRIDENT, 25, "Leave a longer, wider trail of shockwaves while Enraged.");
 
     public final String label, description;
     public final Material item;

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "dieofdeath:badware"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "dieofdeath:badware"
+      }
+    ]
+  }
+}

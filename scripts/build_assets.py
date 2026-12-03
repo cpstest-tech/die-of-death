@@ -21,7 +21,7 @@ SAMPLE_RATE = 22050
 ITEMS = ["adrenaline", "banana", "block", "bonus_pad", "caretaker", "cloak", "dash", "hotdog", "punch", "revolver", "taunt"]
 KILLERS = {"pursuer": ["cleave", "howl", "stalk"], "badware": ["firewall_bypass", "bolt", "rift"],
            "artful": ["implement", "copywrite", "repurpose"], "killdroid": ["flight", "deploy", "detonate"],
-           "harken": ["repress", "tangle", "immolate"]}
+           "harken": ["repress", "agitation", "immolate"]}
 COLORS = {"pursuer": "#ad5739", "badware": "#39ff71", "artful": "#bc80ff", "killdroid": "#ff4949", "harken": "#ffcf45"}
 
 
@@ -119,11 +119,34 @@ def graphics() -> None:
             sprite("ability/" + ability, killer)
     sprite("ability/swing", "pursuer"); sprite("ability/eject", "killdroid")
 
+    for name in ("stab", "pummel", "light_piercer", "tangle"):
+        sprite("ability/" + name, "harken")
+
+    # Barrel runs along the viewing axis so the first-person model shows the breech.
+    geometry("ability/revolver", [
+        box([6, 3, 10], [10, 9, 14], "body"),
+        box([5, 8, 7], [11, 12, 12], "metal"),
+        box([7, 9, 0], [9, 12, 8], "metal"),
+        box([7, 10, 11], [9, 13, 13], "dark"),
+    ], mats("wood"))
+    revolver_path = ASSETS / "models/item/ability/revolver.json"
+    revolver = json.loads(revolver_path.read_text())
+    for hand, side in (("righthand", 1), ("lefthand", -1)):
+        revolver["display"]["firstperson_" + hand] = {
+            "rotation": [0, 0, 0], "translation": [side, 2, 0], "scale": [.75, .75, .75],
+        }
+    write_json("assets/dieofdeath/models/item/ability/revolver.json", revolver)
+
     utilities = {
         "banana": ([box([3, 0, 6], [13, 1, 10], "accent"), box([6, 0, 3], [10, 2, 13], "accent"), box([7, 1, 7], [9, 5, 9], "accent")], mats("gold", "gold")),
         "pad": ([box([0, 0, 0], [16, 2, 16]), box([2, 2, 2], [14, 3, 14], "accent"), box([1, 2, 1], [3, 4, 3], "ivory"), box([13, 2, 13], [15, 4, 15], "ivory")], mats("metal", "blue")),
         "care_pad": ([box([0, 0, 0], [16, 2, 16]), box([3, 2, 6], [13, 3, 10], "ivory"), box([6, 2, 3], [10, 3, 13], "ivory")], mats("green", "green")),
-        "computer": ([box([2, 5, 4], [14, 15, 13]), box([3, 6, 3], [13, 14, 4], "screen"), box([6, 2, 7], [10, 5, 10]), box([1, 0, 1], [15, 2, 14], "dark"), box([2, 2, 2], [14, 3, 5], "accent")], mats("metal", "green")),
+        "computer": ([
+            box([1, 6, 2], [15, 8, 14], "body"),
+            *[box([x, 0, z], [x + 2, 6, z + 2], "dark") for x in (2, 12) for z in (3, 11)],
+            box([4, 9, 6], [12, 16, 13], "metal"), box([5, 10, 5], [11, 15, 6], "screen"),
+            box([6, 8, 8], [10, 9, 12], "dark"), box([3, 8, 3], [12, 9, 5], "accent"),
+        ], mats("wood", "green")),
         "wall": ([box([0, 0, 5], [16, 16, 11]), box([0, 0, 4], [2, 16, 12], "accent"), box([14, 0, 4], [16, 16, 12], "accent"), box([2, 7, 4], [14, 9, 12], "accent")], mats("black", "violet")),
         "music": ([box([2, 0, 2], [14, 9, 14]), box([1, 9, 1], [15, 11, 15], "accent"), box([5, 11, 5], [11, 14, 11], "ivory"), box([6, 3, 1], [10, 7, 2], "ivory")], mats("wood", "violet")),
         "bot": ([box([3, 2, 3], [13, 11, 13]), box([4, 6, 2], [12, 9, 3], "accent"), box([1, 0, 4], [5, 3, 12], "dark"), box([11, 0, 4], [15, 3, 12], "dark"), box([7, 11, 7], [9, 15, 9], "accent")], mats("metal", "red")),
@@ -133,7 +156,7 @@ def graphics() -> None:
         geometry("utility/" + name, elements, textures)
 
     for killer in KILLERS:
-        face = Image.new("RGBA", (16, 16), {"pursuer": "#d5c6a6", "badware": "#142e24", "artful": "#ece4df", "killdroid": "#4a505f", "harken": "#a78847"}[killer]); draw = ImageDraw.Draw(face)
+        face = Image.new("RGBA", (16, 16), {"pursuer": "#cec8e8", "badware": "#94582f", "artful": "#fae4a8", "killdroid": "#395378", "harken": "#707c87"}[killer]); draw = ImageDraw.Draw(face)
         if killer == "harken":
             draw.polygon([(2, 8), (7, 4), (13, 8), (7, 12)], fill="#fff2bd"); draw.rectangle((6, 6, 9, 10), fill="#b4162c"); draw.rectangle((7, 6, 8, 10), fill="#160c20")
         elif killer == "badware":
@@ -144,6 +167,11 @@ def graphics() -> None:
             draw.rectangle((3, 4, 6, 7), fill="#17131c"); draw.rectangle((10, 4, 13, 7), fill="#17131c")
             draw.line((4, 11, 12, 11), fill="#17131c", width=2)
             if killer == "artful": draw.rectangle((2, 8, 4, 9), fill="#ac3948"); draw.rectangle((12, 8, 14, 9), fill="#ac3948")
+        # Original pixel accents for the Minecraft outfits.
+        accents = {"pursuer": "#4c2b64", "badware": "#e0a357", "artful": "#6a3915",
+                   "killdroid": "#7ad7f3", "harken": "#e6b15d"}
+        draw.line((1, 1, 14, 1), fill=accents[killer])
+        draw.point([(1, 13), (2, 14), (13, 14), (14, 13)], fill=accents[killer])
         face.save(texture_dir / f"face_{killer}.png")
         textures = mats("bone" if killer == "pursuer" else "black" if killer == "artful" else "gold" if killer == "harken" else "metal")
         textures["face"] = "dieofdeath:item/face_" + killer
@@ -151,6 +179,33 @@ def graphics() -> None:
         elements = [cube]
         if killer == "artful": elements += [box([-1, 15, -1], [17, 16, 17], "dark"), box([2, 16, 2], [14, 23, 14], "dark"), box([2, 17, 2], [14, 19, 14], "ivory")]
         geometry("head/" + killer, elements, textures, head=True)
+
+    # Humanoid equipment layout uses Minecraft's 64×32 body, sleeves and legs UV regions.
+    outfits = {
+        "pursuer": ("#4c2b64", "#b8a2dc"),
+        "badware": ("#94582f", "#e0a357"),
+        "artful": ("#6a3915", "#f7daa3"),
+        "killdroid": ("#395378", "#7ad7f3"),
+        "harken": ("#707c87", "#e6b15d"),
+    }
+    for killer, (base, trim) in outfits.items():
+        layers = {}
+        for layer in ("humanoid", "humanoid_leggings"):
+            path = ASSETS / "textures/entity/equipment" / layer / (killer + ".png")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            texture = Image.new("RGBA", (64, 32), base)
+            draw = ImageDraw.Draw(texture)
+            if layer == "humanoid":
+                draw.rectangle((20, 20, 27, 21), fill=trim)
+                draw.line((21, 22, 26, 27), fill=trim, width=2)
+                draw.rectangle((40, 23, 55, 24), fill=trim)
+                draw.rectangle((0, 29, 15, 30), fill=trim)
+            else:
+                draw.rectangle((16, 20, 39, 21), fill=trim)
+                draw.rectangle((0, 25, 15, 25), fill=trim)
+            texture.save(path)
+            layers[layer] = [{"texture": "dieofdeath:" + killer}]
+        write_json(f"assets/dieofdeath/equipment/{killer}.json", {"layers": layers})
 
     # The three deck cards use a shared back with a different pip count.
     for number in range(1, 4):
@@ -242,7 +297,7 @@ def music(name: str, index: int) -> list[float]:
 
 
 def audio() -> None:
-    ability_ids = ITEMS + ["swing", "eject"] + [a for abilities in KILLERS.values() for a in abilities]
+    ability_ids = ITEMS + ["swing", "eject", "stab", "pummel", "light_piercer", "tangle"] + [a for abilities in KILLERS.values() for a in abilities]
     extras = ["cycle", "reload", "hit", "heal", "stun", "block_success", "bot_beep", "explosion", "enrage",
               "round_draft", "round_start", "round_end", "last_man", "red_light", "green_light", "eliminated"]
     registry = {}; english = {}; italian = {}

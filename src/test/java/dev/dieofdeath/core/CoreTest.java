@@ -23,7 +23,7 @@ public final class CoreTest {
         check(e.view().state() == State.ACTIVE, "Draft advances to active");
     }
     public static void main(String[] args) {
-        evilness(); transitions(); timeout(); selection(); disconnects(); lastMan(); limits(); modes(); cooldowns(); snapshots();
+        evilness(); transitions(); timeout(); selection(); disconnects(); lastMan(); adminRound(); limits(); modes(); cooldowns(); snapshots();
         System.out.println("Core tests passed: " + assertions + " assertions");
     }
     private static void evilness() {
@@ -91,6 +91,27 @@ public final class CoreTest {
         tick(e, 5); e.eliminate(C); check(e.view().remaining() == 55, "Repeated elimination cannot reset clock");
         check(e.drainEvents().stream().filter(LastMan.class::isInstance).count() == 1, "Exactly one LMS event");
         e.eliminate(D); check(e.view().state() == State.ENDING, "Final kill ends round");
+    }
+    private static void adminRound() {
+        var evilness = new Evilness();
+        evilness.set(A, 99);
+        var e = new RoundEngine(new Settings(2, 2, 30, 15, 180, 2, 20, 60), evilness, new Random(7));
+        e.join(A); e.join(B); e.join(C);
+        e.prioritizeKiller(C);
+        e.tick();
+        check(e.view().remaining() == 30, "Intermission has its own thirty-second timer");
+        check(e.forceStart(), "Admin can skip intermission");
+        check(e.view().roles().equals(Map.of(A, Role.CIVILIAN, C, Role.KILLER)), "Forced killer bypasses evilness and queue cap");
+        check(e.skipDraft(), "Admin can skip the rest of the draft");
+        check(e.preparingLastMan() && !e.view().lastMan() && e.view().remaining() == 15, "Round is active before the duel");
+        tick(e, 14);
+        check(!e.view().lastMan() && e.view().remaining() == 1, "Entire preparation period is available");
+        e.tick();
+        check(!e.preparingLastMan() && e.view().lastMan() && e.view().remaining() == 60, "Duel starts with its full clock");
+        check(e.drainEvents().stream().filter(LastMan.class::isInstance).count() == 1, "Preparation emits a single LMS event");
+        check(e.finishEarly() && !e.finishEarly(), "Admin finishes an active round once");
+        tick(e, 2);
+        check(e.forceStart() && e.view().roles().get(A) == Role.KILLER, "Priority is consumed after one selection");
     }
     private static void limits() {
         var e = new RoundEngine(new Settings(2, 3, 1, 1, 10, 1, 0, 5), new Evilness(), new Random());

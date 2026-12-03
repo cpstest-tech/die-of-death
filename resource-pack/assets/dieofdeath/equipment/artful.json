@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "dieofdeath:artful"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "dieofdeath:artful"
+      }
+    ]
+  }
+}

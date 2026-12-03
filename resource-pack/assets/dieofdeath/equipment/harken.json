@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "dieofdeath:harken"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "dieofdeath:harken"
+      }
+    ]
+  }
+}

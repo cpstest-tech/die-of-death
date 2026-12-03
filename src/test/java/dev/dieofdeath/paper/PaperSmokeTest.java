@@ -27,6 +27,60 @@ public final class PaperSmokeTest {
             check(plugin.isEnabled(), "Plugin enables");
             var field = DieOfDeathPlugin.class.getDeclaredField("game"); field.setAccessible(true);
             Game g = (Game)field.get(plugin);
+            // Reproduce a legacy config that references an unloaded world. No Location
+            // deserialization may happen while YAML is loaded, and no new world is created.
+            var configPath = plugin.getDataFolder().toPath().resolve("config.yml");
+            String originalConfig = java.nio.file.Files.readString(configPath);
+            String legacyArena = """
+                    arena:
+                      lobby:
+                        ==: org.bukkit.Location
+                        world: MissingArena
+                        x: 1.5
+                        y: 5.0
+                        z: 2.5
+                        yaw: 225.0
+                        pitch: 0.0
+                      killer:
+                        ==: org.bukkit.Location
+                        world: MissingArena
+                        x: 10.5
+                        y: 5.0
+                        z: 2.5
+                      civilians:
+                        - ==: org.bukkit.Location
+                          world: MissingArena
+                          x: 20.5
+                          y: 5.0
+                          z: 2.5
+                    """;
+            java.nio.file.Files.writeString(configPath, originalConfig.split("\\narena:\\n", 2)[0] + "\n" + legacyArena);
+            java.util.List<java.util.logging.LogRecord> errors = new java.util.ArrayList<>();
+            var handler = new java.util.logging.Handler() {
+                public void publish(java.util.logging.LogRecord record) { if (record.getLevel().intValue() >= java.util.logging.Level.SEVERE.intValue()) errors.add(record); }
+                public void flush() { }
+                public void close() { }
+            };
+            server.getLogger().addHandler(handler);
+            try { plugin.reloadConfig(); } finally { server.getLogger().removeHandler(handler); }
+            check(errors.isEmpty(), "Unloaded world does not log YAML deserialization errors");
+            check(g.lobby() == null && !g.arenaReady(), "Unloaded world keeps arena inactive without failing the plugin");
+            check(server.getWorld("MissingArena") == null, "Missing worlds are not created or replaced automatically");
+            check(plugin.getConfig().getDouble("arena.lobby.x") == 1.5, "Legacy migration preserves coordinates");
+            check(java.nio.file.Files.exists(configPath.resolveSibling("config.yml.locations-v1.bak")), "Legacy config is backed up before migration");
+            check(!java.nio.file.Files.readString(configPath).contains("==: org.bukkit.Location"), "Legacy eager deserialization markers are removed");
+            check(!ArenaLocations.migrate(configPath), "Migration is idempotent");
+            check(g.arenaProblem().contains("MissingArena") && g.arenaProblem().contains(world.getName()), "Diagnostic reports missing and loaded world names");
+            var lateWorld = new ArenaWorld(); lateWorld.setName("MissingArena"); server.addWorld(lateWorld);
+            check(g.lobby().getWorld().equals(lateWorld) && g.arenaReady(), "Locations resolve when a world is loaded later");
+            check(g.lobby().getYaw() == 225, "Legacy rotation survives migration");
+            server.executeConsole("dod", "world", world.getName());
+            check(g.lobby().getWorld().equals(world) && g.killerSpawn().getWorld().equals(world), "Admin world command updates lobby and killer");
+            check(g.civilianSpawns().getFirst().getWorld().equals(world), "Admin world command updates civilian spawns");
+            check(g.lobby().getX() == 1.5 && g.lobby().getYaw() == 225, "Changing world preserves position and rotation");
+            plugin.reloadConfig();
+            check(g.arenaReady(), "Plain locations survive save and reload");
+            java.nio.file.Files.writeString(configPath, originalConfig); plugin.reloadConfig();
             check(g.media.packInfo().id().equals(Media.PACK_ID), "Stable additive resource pack UUID");
             check(g.media.sha1().matches("[0-9a-f]{40}"), "Build embeds a valid pack SHA-1");
             byte[] packBytes = java.nio.file.Files.readAllBytes(java.nio.file.Path.of(System.getProperty("dieofdeath.pack.path")));
@@ -88,7 +142,23 @@ public final class PaperSmokeTest {
             check(Media.modelId(visuals.getFirst().getItemStack()).equals("dieofdeath:utility/care_pad"), "CarePad gets its own three dimensional model");
             check(visuals.getFirst().getY() == b.getY() + .5, "Display aligns the pad to ground level");
             check(g.evilness.get(a.getUniqueId()) == 0, "Killer evilness reset persists");
+            g.grant(a, Ability.DASH);
+            check("dash".equals(g.itemId(a, a.getInventory().getItem(3))), "Admin grant is equipped separately from the killer controller");
+            g.data(c).loadout = java.util.List.of(Ability.CARETAKER, Ability.BANANA);
             g.leave(b);
+            check(g.lastStand.variant == LastStand.Variant.CARELESS, "LMS is selected from the surviving civilian's deck");
+            var lmsStart = g.tick;
+            g.lastStand.tick();
+            check(c.isGlowing() && a.isGlowing(), "LMS reveals both roles at the start");
+            g.data(c).cloakUntil = lmsStart + 180;
+            g.lastStand.tick();
+            check(!c.isGlowing() && a.isGlowing(), "LMS removes its reveal as soon as the civilian cloaks");
+            g.tick = lmsStart + 200;
+            g.lastStand.tick();
+            check(!c.isGlowing() && !a.isGlowing(), "Both reveals end at ten seconds");
+            g.tick = lmsStart + 300;
+            g.lastStand.tick();
+            check(c.isGlowing() && !a.isGlowing(), "Only the civilian is revealed again after the pause");
             check(world.getEntities().stream().noneMatch(entity -> g.abilities.utility(entity)), "Leaving removes both utility display and hitbox");
             check(b.getInventory().getItem(4).getAmount() == 7 && b.getInventory().getItem(4).getType() == Material.DIAMOND, "Original inventory restored");
             check(b.getLocation().equals(original), "Original location restored");
